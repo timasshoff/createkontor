@@ -1226,7 +1226,7 @@ public class KontorDeskBoundUi {
         return tag;
     }
 
-    private static List<Request> tagToRequests(Tag tag) {
+    static List<Request> tagToRequests(Tag tag) {
         List<Request> requests = new ArrayList<>();
         ListTag list = (ListTag) tag;
         long currentTick = clientTick();
@@ -1246,7 +1246,7 @@ public class KontorDeskBoundUi {
         return requests;
     }
 
-    private static Tag requestsToTag(List<Request> requests, long currentTick) {
+    static Tag requestsToTag(List<Request> requests, long currentTick) {
         ListTag tag = new ListTag();
         for (Request request : requests) {
             CompoundTag requestTag = new CompoundTag();
@@ -1263,7 +1263,7 @@ public class KontorDeskBoundUi {
         return tag;
     }
 
-    private static List<Order> tagToOrders(Tag tag) {
+    static List<Order> tagToOrders(Tag tag) {
         List<Order> orders = new ArrayList<>();
         ListTag list = (ListTag) tag;
         long currentTick = clientTick();
@@ -1288,7 +1288,7 @@ public class KontorDeskBoundUi {
         return orders;
     }
 
-    private static Tag ordersToTag(List<Order> orders, long currentTick) {
+    static Tag ordersToTag(List<Order> orders, long currentTick) {
         ListTag tag = new ListTag();
         for (Order order : orders) {
             CompoundTag orderTag = new CompoundTag();
@@ -1312,7 +1312,7 @@ public class KontorDeskBoundUi {
         return be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
     }
 
-    private static long clientTick() {
+    static long clientTick() {
         var level = Minecraft.getInstance().level;
         return level != null ? level.getGameTime() : 0L;
     }

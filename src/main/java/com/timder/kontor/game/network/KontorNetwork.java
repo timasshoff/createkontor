@@ -24,11 +24,6 @@ public final class KontorNetwork {
                 (payload, context) -> ClientPayloadHandler.handleToast(payload, context));
 
         registrar.playToClient(
-                NotebookPayload.TYPE,
-                NotebookPayload.STREAM_CODEC,
-                (payload, context) -> ClientPayloadHandler.handleNotebook(payload, context));
-
-        registrar.playToClient(
                 SettlementPayload.TYPE,
                 SettlementPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandler.handleSettlement(payload, context));
