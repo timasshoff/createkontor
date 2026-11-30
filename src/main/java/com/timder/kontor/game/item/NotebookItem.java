@@ -1,11 +1,10 @@
 package com.timder.kontor.game.item;
 
-import com.timder.kontor.core.company.Company;
+import com.lowdragmc.lowdraglib2.gui.factory.HeldItemUIMenuType;
+import com.lowdragmc.lowdraglib2.gui.ui.ModularUI;
 import com.timder.kontor.game.CompanySavedData;
-import com.timder.kontor.game.EconomySavedData;
 import com.timder.kontor.game.block.company.CompanyBlockSupport;
-import com.timder.kontor.game.network.NotebookPayload;
-import net.minecraft.server.MinecraftServer;
+import com.timder.kontor.game.ui.NotebookUi;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -13,9 +12,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
 
-public class NotebookItem extends Item {
+public class NotebookItem extends Item implements HeldItemUIMenuType.HeldItemUI {
 
     public NotebookItem(Properties properties) {
         super(properties);
@@ -28,25 +26,21 @@ public class NotebookItem extends Item {
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         }
 
-        MinecraftServer server = serverPlayer.getServer();
-        Company company = CompanySavedData.get(server)
+        boolean isMember = CompanySavedData.get(serverPlayer.getServer())
                 .getRegistry()
                 .companyOf(serverPlayer.getUUID())
-                .orElse(null);
-
-        if (company == null) {
+                .isPresent();
+        if (!isMember) {
             CompanyBlockSupport.message(serverPlayer, "message.createkontor.notebook.not_member");
             return InteractionResultHolder.sidedSuccess(stack, false);
         }
 
-        PacketDistributor.sendToPlayer(
-                serverPlayer,
-                new NotebookPayload(
-                        company.name(),
-                        EconomySavedData.get(server).getEconomy().currentDay(),
-                        company.account().getBalance().cents(),
-                        company.requestBoard().openRequestsTotal(),
-                        CompanySavedData.writeOrderBook(company.orderBook().getSaveState())));
+        HeldItemUIMenuType.openUI(serverPlayer, hand);
         return InteractionResultHolder.sidedSuccess(stack, false);
+    }
+
+    @Override
+    public ModularUI createUI(HeldItemUIMenuType.HeldItemUIHolder holder) {
+        return NotebookUi.create(holder.player);
     }
 }

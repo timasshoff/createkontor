@@ -685,10 +685,22 @@ public class KontorLanguage {
         REGISTRATE.addRawLang("ui.createkontor.property_manager.chunk_loading", "Chunk Loading");
         REGISTRATE.addRawLang("ui.createkontor.property_manager.chunk_loading_slots", "Loaded chunks");
 
-        REGISTRATE.addRawLang("ui.createkontor.notebook.title", "Notebook");
-        REGISTRATE.addRawLang("ui.createkontor.notebook.day_balance", "Day %s • %s");
-        REGISTRATE.addRawLang("ui.createkontor.notebook.requests", "%s Open Requests");
-        REGISTRATE.addRawLang("ui.createkontor.notebook.open_orders", "Open Orders (%s):");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.chapter.title", "Overview");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.chapter.requests", "Requests");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.skip.requests", "Skip to Requests");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.chapter.orders", "Orders");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.skip.orders", "Skip to Orders");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.page", "%s %s/%s");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.day", "Day %s");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.balance", "Balance");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.open_requests", "Open Requests");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.open_orders", "Open Orders");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.no_requests", "There are no requests at this moment.");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.no_orders", "There are no open orders at this moment.");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.request.unit_price", "%s per unit");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.request.offer_time", "Offer: %s");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.request.deadline", "Due: %s");
+        REGISTRATE.addRawLang("ui.createkontor.notebook.request.accept", "Accept");
 
         REGISTRATE.addRawLang("ui.createkontor.payment_terminal.configure", "Payment Terminal");
         REGISTRATE.addRawLang("ui.createkontor.payment_terminal.activate_free", "Test");
