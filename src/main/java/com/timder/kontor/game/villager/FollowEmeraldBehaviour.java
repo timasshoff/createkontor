@@ -111,8 +111,8 @@ public class FollowEmeraldBehaviour extends Behavior<Villager> {
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()
                     || player.isShiftKeyDown()
-                    || player.getMainHandItem().is(Items.EMERALD)
-                    || player.getOffhandItem().is(Items.EMERALD)) {
+                    || !(player.getMainHandItem().is(Items.EMERALD)
+                            || player.getOffhandItem().is(Items.EMERALD))) {
                 continue;
             }
             double distanceSqr = villager.distanceToSqr(player);

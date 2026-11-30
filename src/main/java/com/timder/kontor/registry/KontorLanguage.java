@@ -1109,11 +1109,10 @@ public class KontorLanguage {
                 "Opens the _Property Manager's Desk_ interface.");
 
         REGISTRATE.addRawLang(
-                "item.createkontor.notebook.tooltip.summary", "Helps you keep track of your company's _open orders_.");
+                "item.createkontor.notebook.tooltip.summary",
+                "Allows you to _accept requests_ and keep track of _open orders_ without a Kontor Desk.");
         REGISTRATE.addRawLang("item.createkontor.notebook.tooltip.control1", "When R-Clicked");
-        REGISTRATE.addRawLang(
-                "item.createkontor.notebook.tooltip.action1",
-                "Opens the _Notebook_ and provides a _read-only view_ of your company's open orders.");
+        REGISTRATE.addRawLang("item.createkontor.notebook.tooltip.action1", "Opens the _Notebook_.");
 
         REGISTRATE.addRawLang("item.createkontor.checkbook.tooltip.summary", "Lets you _transfer money_ on the go.");
         REGISTRATE.addRawLang("item.createkontor.checkbook.tooltip.control1", "When R-Clicked");
