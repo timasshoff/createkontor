@@ -1611,6 +1611,35 @@ public class KontorLanguage {
                 "createkontor.ponder.employee_desk_chunks.text_4",
                 "If you need more information about chunk loading, ask a consultant.");
 
+        REGISTRATE.addRawLang("createkontor.ponder.logistics_manager_network.header", "Connecting a Network");
+        REGISTRATE.addRawLang(
+                "createkontor.ponder.logistics_manager_network.text_1",
+                "The Logistics Manager's Desk allows you to connect a Create Logistics Network to your company.");
+        REGISTRATE.addRawLang(
+                "createkontor.ponder.logistics_manager_network.text_2",
+                "Like every other desk, it has to be staffed with an adult villager. Hiring a logistics manager might require a certain legal level.");
+        REGISTRATE.addRawLang(
+                "createkontor.ponder.logistics_manager_network.text_3",
+                "Attaching a Stock Link to the Logistics Manager's Desk will connect the network to your company.");
+        REGISTRATE.addRawLang(
+                "createkontor.ponder.logistics_manager_network.text_4",
+                "Once the network is connected, every online company member will receive a chat message.");
+        REGISTRATE.addRawLang(
+                "createkontor.ponder.logistics_manager_network.text_5",
+                "A company can only be connected to one network and a network can only be used by one company.");
+        REGISTRATE.addRawLang(
+                "createkontor.ponder.logistics_manager_network.text_6",
+                "Use goggles to see the status of the connection.");
+        REGISTRATE.addRawLang(
+                "createkontor.ponder.logistics_manager_network.text_7",
+                "The Logistics Manager can automatically deliver orders using items from the network.");
+        REGISTRATE.addRawLang(
+                "createkontor.ponder.logistics_manager_network.text_8",
+                "Configure the automatic order delivery in the UI.");
+        REGISTRATE.addRawLang(
+                "createkontor.ponder.logistics_manager_network.text_9",
+                "If you need more information about connecting logistics networks, ask a consultant.");
+
         REGISTRATE.addRawLang("createkontor.ponder.shipping_exit_delivery.header", "Delivering Orders");
         REGISTRATE.addRawLang(
                 "createkontor.ponder.shipping_exit_delivery.text_1",
