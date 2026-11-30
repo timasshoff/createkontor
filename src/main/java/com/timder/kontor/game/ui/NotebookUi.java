@@ -142,12 +142,21 @@ public class NotebookUi {
             event.stopPropagation();
         });
 
-        requests.addListener(
-                () -> show(requests, orders, info, current, page, pageLabel, prev, next, skipRequests, skipOrders));
-        orders.addListener(
-                () -> show(requests, orders, info, current, page, pageLabel, prev, next, skipRequests, skipOrders));
-        info.addListener(
-                () -> show(requests, orders, info, current, page, pageLabel, prev, next, skipRequests, skipOrders));
+        requests.addListener(() -> {
+            if (current[0].chapter() != Chapter.ORDERS) {
+                show(requests, orders, info, current, page, pageLabel, prev, next, skipRequests, skipOrders);
+            }
+        });
+        orders.addListener(() -> {
+            if (current[0].chapter() != Chapter.REQUESTS) {
+                show(requests, orders, info, current, page, pageLabel, prev, next, skipRequests, skipOrders);
+            }
+        });
+        info.addListener(() -> {
+            if (current[0].chapter() == Chapter.TITLE) {
+                show(requests, orders, info, current, page, pageLabel, prev, next, skipRequests, skipOrders);
+            }
+        });
 
         book.addSyncValue(DataBindingBuilder.tagS2C(() -> infoToTag(player))
                 .onRemoteSyncReceived(tag -> {
