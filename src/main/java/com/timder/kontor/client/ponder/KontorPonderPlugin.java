@@ -30,6 +30,9 @@ public class KontorPonderPlugin implements PonderPlugin {
                 .addStoryBoard("employee_desk/hiring", EmployeeDeskScenes::hiring)
                 .addStoryBoard("employee_desk/chunk_loading", EmployeeDeskScenes::chunkLoading);
 
+        HELPER.forComponents(KontorBlocks.LOGISTICS_MANAGER_DESK)
+                .addStoryBoard("logistics_manager/network", LogisticsManagerScenes::network);
+
         HELPER.forComponents(KontorBlocks.SHIPPING_EXIT)
                 .addStoryBoard("shipping_exit/delivery", ShippingExitScenes::delivery);
 
