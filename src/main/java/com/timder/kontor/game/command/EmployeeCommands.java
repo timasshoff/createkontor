@@ -11,6 +11,7 @@ import com.timder.kontor.core.company.employee.EmployeeRules;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
 import com.timder.kontor.game.EmployeeContracts;
+import com.timder.kontor.game.KontorParams;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -41,7 +42,7 @@ public class EmployeeCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }
@@ -75,7 +76,7 @@ public class EmployeeCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }

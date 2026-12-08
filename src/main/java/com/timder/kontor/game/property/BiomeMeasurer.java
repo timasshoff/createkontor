@@ -6,6 +6,7 @@ import com.timder.kontor.core.company.property.DimensionId;
 import com.timder.kontor.core.company.property.measurement.BiomeMeasurement;
 import com.timder.kontor.core.company.property.measurement.MeasuredFrequencies;
 import com.timder.kontor.core.company.property.measurement.MeasurementGrid;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.util.ComponentFormatting;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -42,7 +43,7 @@ public final class BiomeMeasurer {
         if (JOBS.containsKey(dimensionId)) {
             return StartResult.ALREADY_RUNNING;
         }
-        MeasurementGrid grid = PropertyConfig.toMeasurementGrid();
+        MeasurementGrid grid = KontorParams.get().measurementGrid();
         JOBS.put(
                 dimensionId,
                 new Job(

@@ -19,6 +19,7 @@ import com.timder.kontor.core.port.SeededRng;
 import com.timder.kontor.core.value.ItemId;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
@@ -86,12 +87,12 @@ public class RequestCommands {
             return 0;
         }
 
-        CompanyParams companyParams = CommandSupport.companyParams(source);
+        CompanyParams companyParams = KontorParams.get().company();
         LegalFormDef legalForm = companyParams == null ? null : CommandSupport.legalForm(source, company, companyParams);
         if (legalForm == null) {
             return 0;
         }
-        RequestParams requestParams = CommandSupport.requestParams(source);
+        RequestParams requestParams = KontorParams.get().request();
         if (requestParams == null) {
             return 0;
         }
@@ -149,8 +150,8 @@ public class RequestCommands {
         }
         long number = LongArgumentType.getLong(context, "number");
 
-        CompanyParams companyParams = CommandSupport.companyParams(source);
-        RequestParams requestParams = CommandSupport.requestParams(source);
+        CompanyParams companyParams = KontorParams.get().company();
+        RequestParams requestParams = KontorParams.get().request();
         if (companyParams == null || requestParams == null) {
             return 0;
         }

@@ -2,21 +2,19 @@ package com.timder.kontor.game.block;
 
 import com.lowdragmc.lowdraglib2.gui.factory.BlockUIMenuType;
 import com.lowdragmc.lowdraglib2.gui.ui.ModularUI;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.config.EconomyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyId;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.CompanyRegistry;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.order.Order;
 import com.timder.kontor.core.company.order.OrderRules;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.market.MarketParticipationRules;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.PlayerNotifications;
 import com.timder.kontor.game.advancement.Milestones;
 import com.timder.kontor.game.block.company.AbstractCompanyBlockEntity;
@@ -104,7 +102,7 @@ public class KontorDeskBlockEntity extends AbstractCompanyBlockEntity {
         var data = CompanySavedData.get(server);
         CompanyRegistry registry = data.getRegistry();
         Economy economy = EconomySavedData.get(server).getEconomy();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
 
         Company company;
         try {
@@ -139,10 +137,7 @@ public class KontorDeskBlockEntity extends AbstractCompanyBlockEntity {
 
         Order order;
         try {
-            order = company.acceptRequest(
-                    number,
-                    CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions())),
-                    EconomyConfig.toRequestParams());
+            order = company.acceptRequest(number, KontorParams.get().company(), KontorParams.get().request());
         } catch (IllegalStateException e) {
             return S2CActionResult.error(Component.translatable(
                     "message.createkontor.kontor_desk.request_accepting_failed",
@@ -172,7 +167,7 @@ public class KontorDeskBlockEntity extends AbstractCompanyBlockEntity {
 
         EconomySavedData economyData = EconomySavedData.get(server);
         Economy economy = economyData.getEconomy();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
 
         try {
             if (participate) {
@@ -211,7 +206,7 @@ public class KontorDeskBlockEntity extends AbstractCompanyBlockEntity {
             return S2CActionResult.error(
                     Component.literal("This action can only be taken by the owner of this company."));
         }
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         if (!company.isInsolvent(params)) {
             return S2CActionResult.error(Component.literal("Company is not insolvent."));
         }

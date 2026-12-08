@@ -2,11 +2,9 @@ package com.timder.kontor.game.block.power;
 
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.legalform.LegalFormDef;
-import com.timder.kontor.core.company.legalform.LegalForms;
-import com.timder.kontor.data.KontorData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.company.CompanyBindGate;
 import com.timder.kontor.game.block.company.CompanyBlockSupport;
 import com.timder.kontor.util.ComponentFormatting;
@@ -83,7 +81,7 @@ public class PowerOutletBlock extends DirectionalKineticBlock implements IBE<Abs
 
     private static CompanyBindGate bindGate() {
         return company -> {
-            CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+            CompanyParams params = KontorParams.get().company();
             LegalFormDef legalForm = company.legalForm(params);
             if (legalForm.allowsMorePowerOutlets(company.boundResourceCount(RESOURCE_KEY))) {
                 return null;

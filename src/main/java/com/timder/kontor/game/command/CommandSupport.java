@@ -2,20 +2,18 @@ package com.timder.kontor.game.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.config.EconomyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.legalform.LegalFormDef;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.request.RequestParams;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
-
 import java.util.Locale;
 import java.util.Optional;
+
+import com.timder.kontor.game.KontorParams;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 
 final class CommandSupport {
 
@@ -30,34 +28,14 @@ final class CommandSupport {
      */
     static Company findCompany(CommandContext<CommandSourceStack> context, String argumentName) {
         String name = StringArgumentType.getString(context, argumentName);
-        Optional<Company> company = CompanySavedData.get(context.getSource().getServer()).getRegistry().findByName(name);
+        Optional<Company> company = CompanySavedData.get(context.getSource().getServer())
+                .getRegistry()
+                .findByName(name);
         if (company.isEmpty()) {
             context.getSource().sendFailure(Component.literal("No company named \"" + name + "\"."));
             return null;
         }
         return company.get();
-    }
-
-    /**
-     * @param source The sender, told if the legal form data is not available
-     * @return The company parameters, or null if the legal form data is not available
-     */
-    static CompanyParams companyParams(CommandSourceStack source) {
-        try {
-            return CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
-        } catch (IllegalArgumentException e) {
-            source.sendFailure(Component.literal("Legal form data unavailable: " + e.getMessage()));
-            return null;
-        }
-    }
-
-    static RequestParams requestParams(CommandSourceStack source) {
-        try {
-            return EconomyConfig.toRequestParams();
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            source.sendFailure(Component.literal("Request settings unavailable: " + e.getMessage()));
-            return null;
-        }
     }
 
     /**

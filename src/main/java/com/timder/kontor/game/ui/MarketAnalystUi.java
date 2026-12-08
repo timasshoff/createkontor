@@ -7,10 +7,8 @@ import com.lowdragmc.lowdraglib2.gui.ui.UIElement;
 import com.lowdragmc.lowdraglib2.gui.ui.data.Horizontal;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.*;
 import com.lowdragmc.lowdraglib2.utils.search.IResultHandler;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.financial.Money;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.license.LicenseHoldingRules;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.market.MarketHistoryEntry;
@@ -19,7 +17,7 @@ import com.timder.kontor.core.market.MarketRules;
 import com.timder.kontor.core.market.MarketShareBreakdown;
 import com.timder.kontor.core.raw.RawMaterialHistoryEntry;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.data.KontorData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.MarketAnalystActions;
 import com.timder.kontor.game.block.employee.EmployeeDeskContext;
 import com.timder.kontor.game.network.ToastPayload;
@@ -508,7 +506,7 @@ public class MarketAnalystUi {
 
     private static Tag marketsToTag(EmployeeDeskContext context) {
         ListTag list = new ListTag();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         for (ItemId id : context.economy().marketIds()) {
             CompoundTag e = new CompoundTag();
             e.putString("Market", id.value());
@@ -564,7 +562,7 @@ public class MarketAnalystUi {
                             .expectedDailyQuantity(id, context.company().id()));
             tag.putInt("LostRequestsToday", context.company().requestBoard().lostRequestsToday(id));
             tag.putInt("OpenRequests", context.company().requestBoard().openRequestsForProduct(id));
-            CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+            CompanyParams params = KontorParams.get().company();
             tag.putInt("RequestsLimit", context.company().legalForm(params).maxOpenRequestsPerProduct());
         } catch (IllegalArgumentException ignored) {
         }

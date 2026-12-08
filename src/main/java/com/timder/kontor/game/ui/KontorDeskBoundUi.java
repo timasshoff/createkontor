@@ -37,6 +37,7 @@ import com.timder.kontor.core.value.ItemId;
 import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.KontorDeskBlockEntity;
 import com.timder.kontor.game.block.company.CompanyBlockSupport;
 import com.timder.kontor.game.network.ToastPayload;
@@ -235,9 +236,8 @@ public class KontorDeskBoundUi {
 
         // Binding overdraft limit
         ObservableValue<Long> overdraftLimitCents = new ObservableValue<>(0L);
-        SimpleBinding<Long> overdraftLimitBinding = DataBindingBuilder.longValS2C(() -> company.overdraftLimit(
-                                CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions())))
-                        .cents())
+        SimpleBinding<Long> overdraftLimitBinding = DataBindingBuilder.longValS2C(() ->
+                        company.overdraftLimit(KontorParams.get().company()).cents())
                 .onRemoteSyncReceived(overdraftLimitCents::set)
                 .build();
 
@@ -548,9 +548,8 @@ public class KontorDeskBoundUi {
                 .build();
 
         ObservableValue<Integer> requestsLimit = new ObservableValue<>(0);
-        SimpleBinding<Integer> requestsLimitBinding = DataBindingBuilder.intValS2C(() -> company.legalForm(
-                                CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions())))
-                        .maxOpenRequestsTotal())
+        SimpleBinding<Integer> requestsLimitBinding = DataBindingBuilder.intValS2C(
+                        () -> company.legalForm(KontorParams.get().company()).maxOpenRequestsTotal())
                 .onRemoteSyncReceived(requestsLimit::set)
                 .build();
 
@@ -688,9 +687,8 @@ public class KontorDeskBoundUi {
                 .build();
 
         ObservableValue<Integer> ordersLimit = new ObservableValue<>(0);
-        SimpleBinding<Integer> ordersLimitBinding = DataBindingBuilder.intValS2C(() -> company.legalForm(
-                                CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions())))
-                        .maxOpenOrders())
+        SimpleBinding<Integer> ordersLimitBinding = DataBindingBuilder.intValS2C(
+                        () -> company.legalForm(KontorParams.get().company()).maxOpenOrders())
                 .onRemoteSyncReceived(ordersLimit::set)
                 .build();
 
@@ -1049,8 +1047,8 @@ public class KontorDeskBoundUi {
         UIElement bankruptcyBox = new UIElement().style(UiStyles.CARD).layout(layout -> layout.paddingAll(8));
 
         ObservableValue<Boolean> isInsolvent = new ObservableValue<>(false);
-        SimpleBinding<Boolean> isInsolventBinding = DataBindingBuilder.boolS2C(() -> company.isInsolvent(
-                        CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()))))
+        SimpleBinding<Boolean> isInsolventBinding = DataBindingBuilder.boolS2C(
+                        () -> company.isInsolvent(KontorParams.get().company()))
                 .onRemoteSyncReceived(isInsolvent::set)
                 .build();
         bankruptcyBox.addSyncValue(isInsolventBinding.getSyncValue());
@@ -1348,7 +1346,7 @@ public class KontorDeskBoundUi {
         if (!(be.getLevel() instanceof ServerLevel serverLevel)) return list;
 
         Economy economy = EconomySavedData.get(serverLevel.getServer()).getEconomy();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
 
         for (MarketParticipationRules.LicensedMarket market :
                 MarketParticipationRules.licensedMarkets(company, economy, params)) {

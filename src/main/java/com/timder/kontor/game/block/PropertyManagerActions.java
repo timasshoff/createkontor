@@ -1,14 +1,12 @@
 package com.timder.kontor.game.block;
 
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.config.PropertyConfig;
 import com.timder.kontor.core.company.CompanyParams;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.property.BiomeId;
 import com.timder.kontor.core.company.property.ChunkKey;
 import com.timder.kontor.core.company.property.PropertyParams;
 import com.timder.kontor.core.company.property.PropertyRules;
-import com.timder.kontor.data.KontorData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.advancement.Milestones;
 import com.timder.kontor.game.block.employee.EmployeeActions;
 import com.timder.kontor.game.block.employee.EmployeeDeskBlockEntity;
@@ -28,7 +26,7 @@ public class PropertyManagerActions extends EmployeeActions {
 
     public Optional<S2CActionResult> acquire(ChunkPos chunk, PropertyRules.Mode mode) {
         if (!isServer) return S2CActionResult.illegalEnvironment();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         BiomeId biome = BiomeSampling.biomeAt(serverLevel, chunk);
         ChunkKey key = new ChunkKey(BiomeSampling.dimensionId(serverLevel), chunk.x, chunk.z);
 
@@ -73,7 +71,7 @@ public class PropertyManagerActions extends EmployeeActions {
 
     public Optional<S2CActionResult> sell(ChunkPos chunk) {
         if (!isServer) return S2CActionResult.illegalEnvironment();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         ChunkKey key = new ChunkKey(BiomeSampling.dimensionId(serverLevel), chunk.x, chunk.z);
 
         PropertyRules.SellResult result = PropertyRules.sell(company, key, economy.currentDay(), params);
@@ -91,7 +89,7 @@ public class PropertyManagerActions extends EmployeeActions {
     public Optional<S2CActionResult> setChunkLoading(ChunkPos chunk, boolean enabled) {
         if (!isServer) return S2CActionResult.illegalEnvironment();
         ChunkKey key = new ChunkKey(BiomeSampling.dimensionId(serverLevel), chunk.x, chunk.z);
-        PropertyParams params = PropertyConfig.toPropertyParams();
+        PropertyParams params = KontorParams.get().property();
 
         PropertyRules.ChunkLoadingResult result = PropertyRules.setChunkLoading(company, key, enabled, params);
         Component message = Component.translatable(

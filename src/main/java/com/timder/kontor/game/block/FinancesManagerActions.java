@@ -1,13 +1,11 @@
 package com.timder.kontor.game.block;
 
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.financial.BankLoanRules;
 import com.timder.kontor.core.company.financial.Money;
-import com.timder.kontor.core.company.legalform.LegalForms;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.employee.EmployeeActions;
 import com.timder.kontor.game.block.employee.EmployeeDeskBlockEntity;
 import com.timder.kontor.game.network.S2CActionResult;
@@ -26,7 +24,7 @@ public class FinancesManagerActions extends EmployeeActions {
 
     public Optional<S2CActionResult> takeLoan(String offerId, double requestedDollars) {
         if (!isServer) return S2CActionResult.illegalEnvironment();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         Money amount = requestedAmount(company, params, requestedDollars);
 
         try {

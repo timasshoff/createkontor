@@ -9,18 +9,16 @@ import com.lowdragmc.lowdraglib2.gui.ui.elements.Button;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.Label;
 import com.lowdragmc.lowdraglib2.gui.ui.event.UIEvents;
 import com.lowdragmc.lowdraglib2.gui.util.UISoundUtils;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.config.EconomyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.financial.Money;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.order.Order;
 import com.timder.kontor.core.company.order.OrderPhase;
 import com.timder.kontor.core.company.order.OrderRules;
 import com.timder.kontor.core.company.request.Request;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.company.CompanyBlockSupport;
 import com.timder.kontor.game.network.S2CActionResult;
 import com.timder.kontor.game.network.ToastPayload;
@@ -519,9 +517,7 @@ public class NotebookUi {
         tag.putString("Name", company.name());
         tag.putLong("BalanceCents", company.account().getBalance().cents());
         tag.putString(
-                "LegalFormId",
-                company.legalForm(CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions())))
-                        .id());
+                "LegalFormId", company.legalForm(KontorParams.get().company()).id());
         tag.putLong("Day", EconomySavedData.get(player.getServer()).getEconomy().currentDay());
         return tag;
     }
@@ -547,10 +543,7 @@ public class NotebookUi {
 
         Order order;
         try {
-            order = company.acceptRequest(
-                    number,
-                    CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions())),
-                    EconomyConfig.toRequestParams());
+            order = company.acceptRequest(number, KontorParams.get().company(), KontorParams.get().request());
         } catch (IllegalStateException e) {
             return S2CActionResult.error(Component.translatable(
                     "message.createkontor.kontor_desk.request_accepting_failed",

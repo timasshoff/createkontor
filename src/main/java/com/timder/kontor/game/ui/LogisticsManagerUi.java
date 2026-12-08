@@ -7,14 +7,12 @@ import com.lowdragmc.lowdraglib2.gui.ui.UIElement;
 import com.lowdragmc.lowdraglib2.gui.ui.data.Horizontal;
 import com.lowdragmc.lowdraglib2.gui.ui.data.Vertical;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.*;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.CompanyParams;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.logistics.LogisticsStorageRules;
 import com.timder.kontor.core.company.order.Order;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.data.KontorData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.LogisticsNetworkAccess;
 import com.timder.kontor.game.block.LogisticsManagerDeskBlockEntity;
 import com.timder.kontor.game.block.employee.EmployeeDeskContext;
@@ -100,8 +98,7 @@ public class LogisticsManagerUi {
                     if (!context.company().logistics().isConnected()) {
                         return Component.empty();
                     }
-                    CompanyParams params =
-                            CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+                    CompanyParams params = KontorParams.get().company();
                     long itemsTicks = LogisticsNetworkAccess.totalItemCount(
                                     context.company().logistics().networkId())
                             * Economy.DAY_LENGTH;

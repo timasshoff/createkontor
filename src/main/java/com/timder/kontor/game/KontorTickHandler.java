@@ -4,13 +4,11 @@ import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.config.EconomyConfig;
 import com.timder.kontor.core.company.*;
 import com.timder.kontor.core.company.employee.EmployeeEvent;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.legalform.UpgradeEvent;
 import com.timder.kontor.core.company.request.RequestArrivals;
 import com.timder.kontor.core.company.request.RequestParams;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.macro.MacroHistoryEntry;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.chunk.KontorChunkLoading;
 import java.util.*;
 import net.minecraft.server.MinecraftServer;
@@ -66,8 +64,7 @@ public class KontorTickHandler {
         boolean upgradeEventOccurred = false;
         boolean requestArrived = false;
         if (registry.size() > 0) {
-            CompanyParams companyParams =
-                    CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+            CompanyParams companyParams = KontorParams.get().company();
             List<CompanyRegistry.BurstOrder> bursts = registry.advance(1, economy.currentDay());
             orderBurstOccurred = !bursts.isEmpty();
             if (orderBurstOccurred) {
@@ -134,9 +131,8 @@ public class KontorTickHandler {
 
     private static boolean letRequestsArrive(
             MinecraftServer server, CompanySavedData companyData, Economy economy, boolean tradingTickPassed) {
-        CompanyParams companyParams =
-                CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
-        RequestParams requestParams = EconomyConfig.toRequestParams();
+        CompanyParams companyParams = KontorParams.get().company();
+        RequestParams requestParams = KontorParams.get().request();
 
         List<RequestArrivals.Arrival> arrivals = companyData
                 .getArrivals(server)
@@ -161,7 +157,7 @@ public class KontorTickHandler {
             return;
         }
 
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         int orphanDays = CompanyConfig.EMPLOYEE_ORPHAN_DAYS.get();
         long minActiveTicks = CompanyConfig.CONTRACT_CHECK_MIN_ACTIVE_TICKS.get();
         List<UpgradeEvent> upgradeEvents = new ArrayList<>();

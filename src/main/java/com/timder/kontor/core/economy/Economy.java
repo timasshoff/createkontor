@@ -3,7 +3,6 @@ package com.timder.kontor.core.economy;
 import com.timder.kontor.core.company.CompanyId;
 import com.timder.kontor.core.company.legalform.LegalFormDef;
 import com.timder.kontor.core.company.order.Order;
-import com.timder.kontor.core.company.request.ReputationParams;
 import com.timder.kontor.core.company.request.ReputationRules;
 import com.timder.kontor.core.economy.event.CompetitorEnteredEvent;
 import com.timder.kontor.core.economy.event.CompetitorExitedEvent;
@@ -13,6 +12,7 @@ import com.timder.kontor.core.macro.MacroRules;
 import com.timder.kontor.core.macro.MacroState;
 import com.timder.kontor.core.macro.Phase;
 import com.timder.kontor.core.market.*;
+import com.timder.kontor.core.port.ParamsProvider;
 import com.timder.kontor.core.port.RecipeGraph;
 import com.timder.kontor.core.port.Rng;
 import com.timder.kontor.core.raw.*;
@@ -42,15 +42,15 @@ public final class Economy {
     private final Map<ItemId, Deque<RawMaterialHistoryEntry>> rawMaterialHistory = new LinkedHashMap<>();
     private final Deque<MacroHistoryEntry> macroHistory;
 
+    private final ParamsProvider params;
+
     private final RecipeGraph graph;
-    private final EconomyParams params;
     private final Rng rng;
 
     private final List<RawMaterialDefinition> rawMaterialDefinitions;
     private final List<MarketDefinition> marketDefinitions;
     private final Map<ItemId, Double> valueOverrides;
 
-    private final ReputationParams reputationParams;
     private final Map<ItemId, Set<CompanyId>> fulfilledToday = new LinkedHashMap<>();
 
     private final Map<ItemId, RawMaterialState> rawMaterialStates = new LinkedHashMap<>();
@@ -176,28 +176,18 @@ public final class Economy {
             List<RawMaterialDefinition> rawMaterialDefinitions,
             List<MarketDefinition> marketDefinitions,
             Map<ItemId, Double> valueOverrides,
-            EconomyParams params,
-            ReputationParams reputationParams,
+            ParamsProvider params,
             RecipeGraph graph,
             Rng rng,
             SaveState saveState) {
-        return new Economy(
-                rawMaterialDefinitions,
-                marketDefinitions,
-                valueOverrides,
-                params,
-                reputationParams,
-                graph,
-                rng,
-                saveState);
+        return new Economy(rawMaterialDefinitions, marketDefinitions, valueOverrides, params, graph, rng, saveState);
     }
 
     private Economy(
             List<RawMaterialDefinition> rawMaterialDefinitions,
             List<MarketDefinition> marketDefinitions,
             Map<ItemId, Double> valueOverrides,
-            EconomyParams params,
-            ReputationParams reputationParams,
+            ParamsProvider params,
             RecipeGraph graph,
             Rng rng,
             SaveState saveState) {
@@ -207,7 +197,6 @@ public final class Economy {
         this.params = Objects.requireNonNull(params, "params must not be null.");
         this.graph = Objects.requireNonNull(graph, "graph must not be null.");
         this.rng = Objects.requireNonNull(rng, "rng must not be null.");
-        this.reputationParams = Objects.requireNonNull(reputationParams, "reputationParams must not be null.");
 
         for (RawMaterialDefinition def : this.rawMaterialDefinitions) {
             RawMaterialState.SaveState saved = saveState.rawMaterialStates().get(def.id());
@@ -257,9 +246,9 @@ public final class Economy {
                 currentDemand.put(
                         def.id(),
                         MacroRules.demand(
-                                def.baseDemand() * params.demandScale(),
+                                def.baseDemand() * params.economy().demandScale(),
                                 macro,
-                                params.macro(),
+                                params.economy().macro(),
                                 marketParams.cycleSensitivity()));
             }
         }
@@ -279,8 +268,7 @@ public final class Economy {
             List<RawMaterialDefinition> rawMaterialDefinitions,
             List<MarketDefinition> marketDefinitions,
             Map<ItemId, Double> valueOverrides,
-            EconomyParams params,
-            ReputationParams reputationParams,
+            ParamsProvider params,
             RecipeGraph graph,
             Rng rng) {
         this.rawMaterialDefinitions = List.copyOf(rawMaterialDefinitions);
@@ -289,7 +277,6 @@ public final class Economy {
         this.params = Objects.requireNonNull(params, "params must not be null.");
         this.graph = Objects.requireNonNull(graph, "graph must not be null.");
         this.rng = Objects.requireNonNull(rng, "rng must not be null.");
-        this.reputationParams = Objects.requireNonNull(reputationParams, "reputationParams must not be null.");
 
         for (RawMaterialDefinition def : this.rawMaterialDefinitions) {
             rawMaterialStates.put(def.id(), RawMaterialState.fresh(def.params()));
@@ -309,7 +296,7 @@ public final class Economy {
                 this.marketDefinitions.stream().map(MarketDefinition::id).toList();
         this.discoveredScope = ValueRules.discover(roots, graph);
 
-        this.macro = MacroState.fresh(params.macro(), rng);
+        this.macro = MacroState.fresh(params.economy().macro(), rng);
         openNewDay();
     }
 
@@ -352,7 +339,7 @@ public final class Economy {
     }
 
     private void runTradingTick() {
-        MarketDynamicsParams dynamics = this.params.marketDynamics();
+        MarketDynamicsParams dynamics = params.economy().marketDynamics();
         for (MarketDefinition def : marketDefinitions) {
             MarketState state = marketStates.get(def.id());
             double demandPerTick = currentDemand.get(def.id()) / MarketRules.TRADING_TICKS_PER_DAY;
@@ -393,11 +380,20 @@ public final class Economy {
         Attractiveness attractiveness = attractivenessOf(market, state, marketParams);
 
         double own = MarketRules.attractiveness(
-                participant.listPrice(), participant.reputationInStars(), state, marketParams, params.marketDynamics());
+                participant.listPrice(),
+                participant.reputationInStars(),
+                state,
+                marketParams,
+                params.economy().marketDynamics());
         Double counted = attractiveness.byCompany().get(company);
         double others = counted == null ? attractiveness.total() : attractiveness.total() - counted;
 
-        return MarketRules.shareBreakdown(own, Math.max(0.0, others), state, marketParams, params.marketDynamics());
+        return MarketRules.shareBreakdown(
+                own,
+                Math.max(0.0, others),
+                state,
+                marketParams,
+                params.economy().marketDynamics());
     }
 
     private double dailyQuantityOf(ItemId market, MarketParticipant participant) {
@@ -406,10 +402,15 @@ public final class Economy {
         Attractiveness attractiveness = attractivenessOf(market, state, marketParams);
 
         double own = MarketRules.attractiveness(
-                participant.listPrice(), participant.reputationInStars(), state, marketParams, params.marketDynamics());
+                participant.listPrice(),
+                participant.reputationInStars(),
+                state,
+                marketParams,
+                params.economy().marketDynamics());
         Double counted = attractiveness.byCompany().get(participant.companyId());
         double other = counted == null ? attractiveness.total() : attractiveness.total() - counted;
-        double share = MarketRules.shareFrom(own, other, state, marketParams, params.marketDynamics());
+        double share = MarketRules.shareFrom(
+                own, other, state, marketParams, params.economy().marketDynamics());
         return share * currentDemand.get(market);
     }
 
@@ -425,7 +426,7 @@ public final class Economy {
                     participant.reputationInStars(),
                     state,
                     marketParams,
-                    params.marketDynamics());
+                    params.economy().marketDynamics());
             byCompany.put(participant.companyId(), a);
             total += a;
         }
@@ -464,7 +465,7 @@ public final class Economy {
                     participant.reputationInStars(),
                     state,
                     marketParams,
-                    params.marketDynamics());
+                    params.economy().marketDynamics());
             total = attractiveness.total() + own;
         }
         if (total <= 0) {
@@ -521,8 +522,11 @@ public final class Economy {
             MarketState state = marketStates.get(def.id());
             MarketParams marketParams = marketParamsMap.get(def.id());
 
-            DayResult result =
-                    MarketRules.advanceDay(state, marketParams, currentDemand.get(def.id()), params.marketDynamics());
+            DayResult result = MarketRules.advanceDay(
+                    state,
+                    marketParams,
+                    currentDemand.get(def.id()),
+                    params.economy().marketDynamics());
             lastDayResults.put(def.id(), result);
             backfillOverflow(def.id(), day, result.overflow());
 
@@ -541,13 +545,18 @@ public final class Economy {
     }
 
     private void openNewDay() {
-        MacroRules.advanceDay(macro, params.macro(), rng);
+        MacroRules.advanceDay(macro, params.economy().macro(), rng);
 
         for (RawMaterialDefinition def : rawMaterialDefinitions) {
-            RawMaterialRules.advanceDay(rawMaterialStates.get(def.id()), scaledParams(def), params.priceProcess(), rng);
+            RawMaterialRules.advanceDay(
+                    rawMaterialStates.get(def.id()),
+                    scaledParams(def),
+                    params.economy().priceProcess(),
+                    rng);
         }
 
-        double technicalProgress = MacroRules.technicalProgress(macro, params.progress());
+        double technicalProgress =
+                MacroRules.technicalProgress(macro, params.economy().progress());
 
         Map<ItemId, Double> leafValues = new HashMap<>();
         for (RawMaterialDefinition def : rawMaterialDefinitions) {
@@ -561,20 +570,23 @@ public final class Economy {
         }
 
         ValueResult result = ValueRules.computeValues(
-                discoveredScope, graph, params.processCosts(), leafValues, marketPrices, technicalProgress);
+                discoveredScope, graph, params.economy().processCosts(), leafValues, marketPrices, technicalProgress);
 
-        double trend = MacroRules.trend(macro, params.macro());
+        double trend = MacroRules.trend(macro, params.economy().macro());
         for (MarketDefinition def : marketDefinitions) {
             Double newCost = result.referenceCost().get(def.id());
             MarketParams previous = marketParamsMap.get(def.id());
 
             double referenceCost = newCost != null ? newCost : previous.referenceCost();
-            double plantSize = def.params().plantSize() * params.demandScale() * trend;
+            double plantSize = def.params().plantSize() * params.economy().demandScale() * trend;
             MarketParams updated =
                     new MarketParams(referenceCost, plantSize, previous.targetUtilisation(), previous.group());
             marketParamsMap.put(def.id(), updated);
             MarketRules.passCostChange(
-                    marketStates.get(def.id()), previous.referenceCost(), referenceCost, params.marketDynamics());
+                    marketStates.get(def.id()),
+                    previous.referenceCost(),
+                    referenceCost,
+                    params.economy().marketDynamics());
 
             Integer depth = result.depth().get(def.id());
             if (depth != null) {
@@ -582,7 +594,10 @@ public final class Economy {
             }
 
             double demand = MacroRules.demand(
-                    def.baseDemand() * params.demandScale(), macro, params.macro(), updated.cycleSensitivity());
+                    def.baseDemand() * params.economy().demandScale(),
+                    macro,
+                    params.economy().macro(),
+                    updated.cycleSensitivity());
             currentDemand.put(def.id(), demand);
         }
     }
@@ -590,13 +605,18 @@ public final class Economy {
     private RawMaterialParams scaledParams(RawMaterialDefinition def) {
         RawMaterialParams base = def.params();
         return new RawMaterialParams(
-                base.baseValue(), base.dailyVolatility(), base.referenceVolume() * params.demandScale());
+                base.baseValue(),
+                base.dailyVolatility(),
+                base.referenceVolume() * params.economy().demandScale());
     }
 
     private MarketParams scaledParams(MarketDefinition def) {
         MarketParams base = def.params();
         return new MarketParams(
-                base.referenceCost(), base.plantSize() * params.demandScale(), base.targetUtilisation(), base.group());
+                base.referenceCost(),
+                base.plantSize() * params.economy().demandScale(),
+                base.targetUtilisation(),
+                base.group());
     }
 
     private void applyReputationDrift(ItemId market) {
@@ -606,7 +626,7 @@ public final class Economy {
                 continue;
             }
             boolean hasFulfilled = fulfilled.contains(participant.companyId());
-            double newReputation = ReputationRules.drift(participant.reputation(), hasFulfilled, reputationParams);
+            double newReputation = ReputationRules.drift(participant.reputation(), hasFulfilled, params.reputation());
             if (newReputation != participant.reputation()) {
                 updateReputation(market, participant.companyId(), newReputation);
             }
@@ -716,9 +736,9 @@ public final class Economy {
         double structuralPrice = stateOf(market).getPriceLevel();
         double newReputation = late
                 ? ReputationRules.changeLate(
-                        participant.reputation(), order, packageSize(market), structuralPrice, reputationParams)
+                        participant.reputation(), order, packageSize(market), structuralPrice, params.reputation())
                 : ReputationRules.changeOnTime(
-                        participant.reputation(), order, packageSize(market), structuralPrice, reputationParams);
+                        participant.reputation(), order, packageSize(market), structuralPrice, params.reputation());
         updateReputation(market, company, newReputation);
     }
 
@@ -742,7 +762,7 @@ public final class Economy {
                 legalForm,
                 packageSize(market),
                 stateOf(market).getPriceLevel(),
-                reputationParams);
+                params.reputation());
         updateReputation(market, company, newReputation);
     }
 

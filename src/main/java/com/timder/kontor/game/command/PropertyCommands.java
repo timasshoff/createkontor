@@ -10,6 +10,7 @@ import com.timder.kontor.core.company.property.*;
 import com.timder.kontor.core.company.property.measurement.MeasuredFrequencies;
 import com.timder.kontor.core.company.property.measurement.MeasurementGrid;
 import com.timder.kontor.core.company.property.measurement.MeasurementReport;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.property.BiomeFrequencySavedData;
 import com.timder.kontor.game.property.BiomeMeasurer;
 import com.timder.kontor.game.property.BiomeSampling;
@@ -85,7 +86,7 @@ public final class PropertyCommands {
         CommandSourceStack source = context.getSource();
         try {
             ServerLevel level = DimensionArgument.getDimension(context, "dimension");
-            MeasurementGrid grid = PropertyConfig.toMeasurementGrid();
+            MeasurementGrid grid = KontorParams.get().measurementGrid();
             if (BiomeMeasurer.start(level) == BiomeMeasurer.StartResult.ALREADY_RUNNING) {
                 source.sendFailure(Component.literal(
                         "A measurement of " + BiomeSampling.dimensionId(level) + " is already running."));
@@ -182,7 +183,7 @@ public final class PropertyCommands {
 
             BiomeFrequencies frequencies = measured.get().frequencies();
             MeasurementReport report = MeasurementReport.of(frequencies, BiomeSampling.possibleBiomes(level));
-            PropertyParams params = PropertyConfig.toPropertyParams();
+            PropertyParams params = KontorParams.get().property();
             boolean priceable = PropertyPricingRules.isPriceable(params.pricing(), dimension, frequencies);
 
             MutableComponent text = Component.literal("=== Biome frequencies of " + dimension + " ("

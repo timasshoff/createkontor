@@ -2,18 +2,16 @@ package com.timder.kontor.game.block.employee;
 
 import com.simibubi.create.content.contraptions.actors.seat.SeatEntity;
 import com.simibubi.create.foundation.utility.CreateLang;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyId;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.employee.Employee;
 import com.timder.kontor.core.company.employee.EmployeeRules;
 import com.timder.kontor.core.company.financial.Money;
-import com.timder.kontor.core.company.legalform.LegalForms;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
 import com.timder.kontor.game.EmployeeContracts;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.advancement.Milestones;
 import com.timder.kontor.game.block.company.AbstractCompanyBlockEntity;
 import com.timder.kontor.util.ComponentFormatting;
@@ -96,7 +94,7 @@ public class EmployeeDeskBlockEntity extends AbstractCompanyBlockEntity {
             CompanySavedData data = CompanySavedData.get(serverLevel.getServer());
             long day =
                     EconomySavedData.get(serverLevel.getServer()).getEconomy().currentDay();
-            CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+            CompanyParams params = KontorParams.get().company();
             data.getRegistry().get(oldId).ifPresent(company -> {
                 if (company.employee(employeeNumber).isPresent()) {
                     Employee employee = EmployeeRules.dismiss(company, employeeNumber, day);
@@ -141,7 +139,7 @@ public class EmployeeDeskBlockEntity extends AbstractCompanyBlockEntity {
         }
 
         long day = EconomySavedData.get(level.getServer()).getEconomy().currentDay();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
 
         if (nowSeated) {
             emptyChecks = 0;

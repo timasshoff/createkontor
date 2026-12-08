@@ -3,18 +3,16 @@ package com.timder.kontor.game.block;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.logistics.packagerLink.WiFiParticle;
 import com.simibubi.create.foundation.item.ItemHelper;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyId;
 import com.timder.kontor.core.company.CompanyParams;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.order.DeliveryRules;
 import com.timder.kontor.core.company.order.Order;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.advancement.Milestones;
 import com.timder.kontor.game.block.company.AbstractCompanyBlockEntity;
 import java.util.ArrayList;
@@ -151,7 +149,7 @@ public class ShippingExitBlockEntity extends AbstractCompanyBlockEntity {
         EconomySavedData economyData = EconomySavedData.get(server);
         Economy economy = economyData.getEconomy();
         long day = economy.currentDay();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
 
         boolean anyDelivered = false;
         for (ItemId product : products) {

@@ -5,10 +5,9 @@ import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.financial.*;
-import com.timder.kontor.core.company.legalform.LegalForms;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.company.AbstractCompanyBlockEntity;
 import com.timder.kontor.game.network.S2CActionResult;
 import com.timder.kontor.util.ComponentFormatting;
@@ -149,7 +148,7 @@ public class PaymentTerminalBlockEntity extends AbstractCompanyBlockEntity {
             return S2CActionResult.error(Component.translatable("message.createkontor.payment_terminal.disabled"));
         }
 
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         Money price = Money.ofCents(priceCents);
         TransferStatus status = TransferRules.preview(payer, owner, price, params);
         if (status != TransferStatus.OK) {

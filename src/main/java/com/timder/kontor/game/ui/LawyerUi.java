@@ -18,6 +18,7 @@ import com.timder.kontor.core.company.legalform.*;
 import com.timder.kontor.core.company.license.*;
 import com.timder.kontor.core.value.ItemId;
 import com.timder.kontor.data.KontorData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.LawyerActions;
 import com.timder.kontor.game.block.employee.EmployeeDeskContext;
 import com.timder.kontor.game.network.ToastPayload;
@@ -89,9 +90,8 @@ public final class LawyerUi {
         content.addScrollViewChildren(UiContainer.headerWithSubtitle(legalFormLabel, runningUpgrade));
 
         ObservableValue<LegalFormDef> currentLegalForm = new ObservableValue<>(null);
-        SimpleBinding<Tag> currentLegalFormBinding = DataBindingBuilder.tagS2C(() -> legalFormToTag(context.company()
-                        .legalForm(
-                                CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions())))))
+        SimpleBinding<Tag> currentLegalFormBinding = DataBindingBuilder.tagS2C(() -> legalFormToTag(
+                        context.company().legalForm(KontorParams.get().company())))
                 .onRemoteSyncReceived(
                         tag -> currentLegalForm.set(tagToLegalForm(tag).get()))
                 .build();
@@ -108,8 +108,7 @@ public final class LawyerUi {
 
         ObservableValue<LegalFormDef> nextLegalForm = new ObservableValue<>(null);
         SimpleBinding<Tag> nextLegalFormBinding = DataBindingBuilder.tagS2C(() -> {
-                    CompanyParams params =
-                            CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+                    CompanyParams params = KontorParams.get().company();
                     LegalForms forms = params.legalForms();
                     if (!forms.hasNext(context.company().legalLevel())) return new CompoundTag();
                     return legalFormToTag(forms.next(context.company().legalLevel()));
@@ -120,8 +119,7 @@ public final class LawyerUi {
 
         ObservableValue<UpgradeChecklist> checklist = new ObservableValue<>(null);
         SimpleBinding<Tag> checklistBinding = DataBindingBuilder.tagS2C(() -> {
-                    CompanyParams params =
-                            CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+                    CompanyParams params = KontorParams.get().company();
                     LegalForms forms = params.legalForms();
                     if (!forms.hasNext(context.company().legalLevel())) return new CompoundTag();
                     return checklistToTag(UpgradeRules.checkApplication(
@@ -865,7 +863,7 @@ public final class LawyerUi {
         }
         List<LicenseOffer> offers;
         try {
-            CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+            CompanyParams params = KontorParams.get().company();
             offers = LicenseOffers.list(context.company(), context.economy(), params);
         } catch (IllegalArgumentException e) {
             return list;
@@ -940,7 +938,7 @@ public final class LawyerUi {
         Company company = context.company();
         if (company == null) return list;
 
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         for (HeldLicense held : LicenseHoldingRules.holdings(company, params.licenses())) {
             CompoundTag tag = new CompoundTag();
             tag.putString("Key", LicenseKeyCodec.encode(held.key()));

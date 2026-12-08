@@ -8,10 +8,8 @@ import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.legalform.*;
 import com.timder.kontor.core.economy.Economy;
-import com.timder.kontor.game.CompanySavedData;
-import com.timder.kontor.game.EconomySavedData;
-import com.timder.kontor.game.KontorTickHandler;
-import com.timder.kontor.game.PlayerNotifications;
+import com.timder.kontor.game.*;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -50,7 +48,7 @@ public class UpgradeCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }
@@ -75,7 +73,7 @@ public class UpgradeCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }
@@ -126,7 +124,7 @@ public class UpgradeCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }
@@ -150,7 +148,7 @@ public class UpgradeCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }

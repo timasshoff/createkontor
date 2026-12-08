@@ -9,15 +9,13 @@ import com.lowdragmc.lowdraglib2.gui.ui.elements.Button;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.Label;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.ScrollerView;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.SplitView;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.config.PropertyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.financial.Money;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.property.*;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.PropertyManagerActions;
 import com.timder.kontor.game.block.employee.EmployeeDeskContext;
 import com.timder.kontor.game.network.ToastPayload;
@@ -335,8 +333,7 @@ public class PropertyManagerUi {
         if (chunk == null || context.company() == null || !(context.player().level() instanceof ServerLevel level))
             return tag;
 
-        CompanyParams companyParams =
-                CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams companyParams = KontorParams.get().company();
         PropertyParams params = companyParams.property();
         Collection<Company> companies =
                 CompanySavedData.get(level.getServer()).getRegistry().all();

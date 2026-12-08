@@ -10,17 +10,15 @@ import com.lowdragmc.lowdraglib2.gui.ui.elements.Label;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.SearchComponent;
 import com.lowdragmc.lowdraglib2.gui.util.UISoundUtils;
 import com.lowdragmc.lowdraglib2.utils.search.IResultHandler;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyId;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.CompanyRegistry;
 import com.timder.kontor.core.company.financial.*;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.economy.Economy;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.PlayerNotifications;
 import com.timder.kontor.game.network.S2CActionResult;
 import com.timder.kontor.game.network.ToastPayload;
@@ -248,7 +246,7 @@ public class CheckbookUi {
             return S2CActionResult.error(Component.translatable("message.createkontor.checkbook.amount_invalid"));
         }
 
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         TransferStatus status = TransferRules.preview(payer, receiver, amount, params);
         if (status != TransferStatus.OK) {
             return S2CActionResult.error(Component.translatable(

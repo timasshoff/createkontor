@@ -7,7 +7,6 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.*;
 import com.timder.kontor.core.company.financial.BookingKind;
 import com.timder.kontor.core.company.financial.Money;
@@ -21,6 +20,7 @@ import com.timder.kontor.core.value.ItemId;
 import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import java.util.*;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
@@ -80,7 +80,7 @@ public class CompanyCommands {
                     player.getUUID(),
                     withLoan,
                     economy.policyRate(),
-                    CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions())));
+                    KontorParams.get().company());
             data.setDirty();
         } catch (IllegalArgumentException e) {
             context.getSource().sendFailure(Component.literal("Something went wrong: " + e.getMessage()));
@@ -108,7 +108,7 @@ public class CompanyCommands {
         }
         Company company = found.get();
 
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
 
         String legalForm;
         try {

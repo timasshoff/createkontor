@@ -5,20 +5,24 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.financial.Money;
 import com.timder.kontor.core.company.legalform.LegalFormDef;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.license.*;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.market.MarketParticipationRules;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.util.LicenseNames;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -26,38 +30,30 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
-
 /*
 The following code is AI generated.
  */
 public class LicenseCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(
-                Commands.literal("kontor")
-                        .requires(source -> source.hasPermission(2))
-                        .then(Commands.literal("license")
-                                .then(Commands.literal("list")
-                                        .then(Commands.argument("company", StringArgumentType.string())
-                                                .executes(LicenseCommands::list)))
-                                .then(Commands.literal("held")
-                                        .then(Commands.argument("company", StringArgumentType.string())
-                                                .executes(LicenseCommands::held)))
-                                .then(Commands.literal("buy")
-                                        .then(Commands.argument("company", StringArgumentType.string())
-                                                .then(Commands.argument("license", StringArgumentType.greedyString())
-                                                        .suggests(LicenseCommands::suggestCatalog)
-                                                        .executes(LicenseCommands::buy))))
-                                .then(Commands.literal("cancel")
-                                        .then(Commands.argument("company", StringArgumentType.string())
-                                                .then(Commands.argument("license", StringArgumentType.greedyString())
-                                                        .suggests(LicenseCommands::suggestHeld)
-                                                        .executes(LicenseCommands::cancel))))));
+        dispatcher.register(Commands.literal("kontor")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("license")
+                        .then(Commands.literal("list")
+                                .then(Commands.argument("company", StringArgumentType.string())
+                                        .executes(LicenseCommands::list)))
+                        .then(Commands.literal("held")
+                                .then(Commands.argument("company", StringArgumentType.string())
+                                        .executes(LicenseCommands::held)))
+                        .then(Commands.literal("buy")
+                                .then(Commands.argument("company", StringArgumentType.string())
+                                        .then(Commands.argument("license", StringArgumentType.greedyString())
+                                                .suggests(LicenseCommands::suggestCatalog)
+                                                .executes(LicenseCommands::buy))))
+                        .then(Commands.literal("cancel")
+                                .then(Commands.argument("company", StringArgumentType.string())
+                                        .then(Commands.argument("license", StringArgumentType.greedyString())
+                                                .suggests(LicenseCommands::suggestHeld)
+                                                .executes(LicenseCommands::cancel))))));
     }
 
     private static int list(CommandContext<CommandSourceStack> context) {
@@ -66,7 +62,7 @@ public class LicenseCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }
@@ -86,13 +82,20 @@ public class LicenseCommands {
         }
         for (LicenseOffer offer : offers) {
             LicenseDef license = offer.license();
-            String share = license.hasRevenueShare() ? String.format(Locale.ROOT, " | Revenue share: %.1f%%", license.revenueShare() * 100.0) : "";
+            String share = license.hasRevenueShare()
+                    ? String.format(Locale.ROOT, " | Revenue share: %.1f%%", license.revenueShare() * 100.0)
+                    : "";
             text.append(Component.literal("\n"))
                     .append(LicenseNames.of(license.key()))
-                    .append(Component.literal(String.format(Locale.ROOT,
+                    .append(Component.literal(String.format(
+                            Locale.ROOT,
                             " [%s]\n    Markets: %s\n    Daily fee: %s%s | Application fee: %s | Legal level: %d\n    %s",
-                            keyText(license.key()), marketsText(license.markets()),
-                            offer.dailyFee(), share, offer.applicationFee(), license.minLegalLevel(),
+                            keyText(license.key()),
+                            marketsText(license.markets()),
+                            offer.dailyFee(),
+                            share,
+                            offer.applicationFee(),
+                            license.minLegalLevel(),
                             statusText(offer))));
         }
 
@@ -106,7 +109,7 @@ public class LicenseCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }
@@ -131,11 +134,19 @@ public class LicenseCommands {
             }
             text.append(Component.literal("\n"))
                     .append(LicenseNames.of(license.key()))
-                    .append(Component.literal(String.format(Locale.ROOT, " [%s]\n    Since day %d | Daily fee (locked at purchase): %s%s",
-                            keyText(license.key()), license.acquiredDay(), license.dailyFee(), flags)));
+                    .append(Component.literal(String.format(
+                            Locale.ROOT,
+                            " [%s]\n    Since day %d | Daily fee (locked at purchase): %s%s",
+                            keyText(license.key()),
+                            license.acquiredDay(),
+                            license.dailyFee(),
+                            flags)));
         }
-        text.append(Component.literal(String.format(Locale.ROOT, "\nActive licenses: %d of %s | Daily license fees: %s (revenue shares not included)",
-                LicenseHoldingRules.activeCount(company, catalog), limitText(legalForm),
+        text.append(Component.literal(String.format(
+                Locale.ROOT,
+                "\nActive licenses: %d of %s | Daily license fees: %s (revenue shares not included)",
+                LicenseHoldingRules.activeCount(company, catalog),
+                limitText(legalForm),
                 LicenseHoldingRules.totalDailyFee(company, catalog))));
 
         source.sendSuccess(() -> text, false);
@@ -149,7 +160,7 @@ public class LicenseCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }
@@ -170,14 +181,17 @@ public class LicenseCommands {
         MutableComponent name = LicenseNames.of(key);
         if (!result.success()) {
             String fee = result.fee().isPositive() ? " (application fee " + result.fee() + ")" : "";
-            source.sendFailure(Component.literal(company.name() + " cannot get ").append(name)
-                    .append(Component.literal(": " + describe(result.status(), params.licenses().find(key)) + fee + ".")));
+            source.sendFailure(Component.literal(company.name() + " cannot get ")
+                    .append(name)
+                    .append(Component.literal(
+                            ": " + describe(result.status(), params.licenses().find(key)) + fee + ".")));
             return 0;
         }
 
         CompanySavedData.get(server).setDirty();
         Money lockedFee = company.license(key).orElseThrow().dailyFee();
-        MutableComponent message = Component.literal(company.name() + (result.status() == AcquireResult.Status.REACTIVATED ? " reactivated " : " bought "))
+        MutableComponent message = Component.literal(company.name()
+                        + (result.status() == AcquireResult.Status.REACTIVATED ? " reactivated " : " bought "))
                 .append(name);
         if (result.status() == AcquireResult.Status.REACTIVATED) {
             message.append(Component.literal(". Nothing was paid, the daily fee stays " + lockedFee + "."));
@@ -196,7 +210,7 @@ public class LicenseCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }
@@ -217,11 +231,15 @@ public class LicenseCommands {
         MutableComponent name = LicenseNames.of(key);
         switch (outcome.result()) {
             case NOT_HELD -> {
-                source.sendFailure(Component.literal(company.name() + " does not own ").append(name).append(Component.literal(".")));
+                source.sendFailure(Component.literal(company.name() + " does not own ")
+                        .append(name)
+                        .append(Component.literal(".")));
                 return 0;
             }
             case ALREADY_CANCELLED -> {
-                source.sendFailure(Component.literal(company.name() + " has already cancelled ").append(name).append(Component.literal(".")));
+                source.sendFailure(Component.literal(company.name() + " has already cancelled ")
+                        .append(name)
+                        .append(Component.literal(".")));
                 return 0;
             }
             case CANCELLED -> {
@@ -229,9 +247,13 @@ public class LicenseCommands {
                 economyData.setDirty();
                 String withdrawn = outcome.withdrawnMarkets().isEmpty()
                         ? "No market was left."
-                        : "Left the markets (active or paused, reputation and open requests are gone): " + marketsText(outcome.withdrawnMarkets()) + ".";
-                source.sendSuccess(() -> Component.literal(company.name() + " cancelled ").append(name)
-                        .append(Component.literal(". The daily fee is billed one last time. " + withdrawn)), false);
+                        : "Left the markets (active or paused, reputation and open requests are gone): "
+                                + marketsText(outcome.withdrawnMarkets()) + ".";
+                source.sendSuccess(
+                        () -> Component.literal(company.name() + " cancelled ")
+                                .append(name)
+                                .append(Component.literal(". The daily fee is billed one last time. " + withdrawn)),
+                        false);
                 return 1;
             }
         }
@@ -257,7 +279,9 @@ public class LicenseCommands {
     }
 
     private static String limitText(LegalFormDef legalForm) {
-        return legalForm.maxProductLicenses() == LegalFormDef.UNLIMITED ? "unlimited" : String.valueOf(legalForm.maxProductLicenses());
+        return legalForm.maxProductLicenses() == LegalFormDef.UNLIMITED
+                ? "unlimited"
+                : String.valueOf(legalForm.maxProductLicenses());
     }
 
     private static String statusText(LicenseOffer offer) {
@@ -277,7 +301,8 @@ public class LicenseCommands {
             case REACTIVATED -> "cancelled, reactivating is free";
             case ALREADY_HELD -> "already held";
             case UNKNOWN_LICENSE -> "no such license";
-            case LEGAL_LEVEL_TOO_LOW -> "legal level " + license.map(LicenseDef::minLegalLevel).orElse(0) + " needed";
+            case LEGAL_LEVEL_TOO_LOW ->
+                "legal level " + license.map(LicenseDef::minLegalLevel).orElse(0) + " needed";
             case LIMIT_REACHED -> "the limit of the legal form is reached";
             case NOT_OPERATIONAL -> "the company is in payment difficulties";
             case CANNOT_AFFORD -> "the company cannot afford the application fee";
@@ -288,7 +313,8 @@ public class LicenseCommands {
      * Finds the license the sender typed: first in the catalog, then among the licenses the company owns, so a license
      * that is gone from the catalog can still be cancelled.
      */
-    private static LicenseKey findKey(CommandContext<CommandSourceStack> context, Company company, CompanyParams params) {
+    private static LicenseKey findKey(
+            CommandContext<CommandSourceStack> context, Company company, CompanyParams params) {
         String text = StringArgumentType.getString(context, "license").trim();
         for (LicenseDef license : params.licenses().all()) {
             if (keyText(license.key()).equals(text)) {
@@ -300,25 +326,38 @@ public class LicenseCommands {
                 return holding.key();
             }
         }
-        context.getSource().sendFailure(Component.literal("No license \"" + text + "\". Use /kontor license list to see the ids."));
+        context.getSource()
+                .sendFailure(
+                        Component.literal("No license \"" + text + "\". Use /kontor license list to see the ids."));
         return null;
     }
 
-    private static CompletableFuture<Suggestions> suggestCatalog(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> suggestCatalog(
+            CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
         try {
-            CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
-            return SharedSuggestionProvider.suggest(params.licenses().all().stream().map(license -> keyText(license.key())).toList(), builder);
+            CompanyParams params = KontorParams.get().company();
+            return SharedSuggestionProvider.suggest(
+                    params.licenses().all().stream()
+                            .map(license -> keyText(license.key()))
+                            .toList(),
+                    builder);
         } catch (IllegalArgumentException e) {
             return builder.buildFuture();
         }
     }
 
-    private static CompletableFuture<Suggestions> suggestHeld(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> suggestHeld(
+            CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
         try {
             String name = StringArgumentType.getString(context, "company");
-            return CompanySavedData.get(context.getSource().getServer()).getRegistry().findByName(name)
+            return CompanySavedData.get(context.getSource().getServer())
+                    .getRegistry()
+                    .findByName(name)
                     .map(company -> SharedSuggestionProvider.suggest(
-                            company.licenses().stream().map(holding -> keyText(holding.key())).collect(Collectors.toList()), builder))
+                            company.licenses().stream()
+                                    .map(holding -> keyText(holding.key()))
+                                    .collect(Collectors.toList()),
+                            builder))
                     .orElseGet(builder::buildFuture);
         } catch (IllegalArgumentException e) {
             return builder.buildFuture();

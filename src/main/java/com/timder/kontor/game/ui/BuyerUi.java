@@ -11,15 +11,13 @@ import com.lowdragmc.lowdraglib2.gui.ui.event.UIEvents;
 import com.lowdragmc.lowdraglib2.utils.search.IResultHandler;
 import com.simibubi.create.content.equipment.clipboard.ClipboardEntry;
 import com.timder.kontor.client.ui.KontorToasts;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.financial.Money;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.purchase.*;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.data.KontorData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.LogisticsNetworkAccess;
 import com.timder.kontor.game.block.buyer.BuyerDeskBlockEntity;
 import com.timder.kontor.game.block.employee.EmployeeDeskContext;
@@ -552,7 +550,7 @@ public final class BuyerUi {
             String raw = tag.getString("Item");
             ResourceLocation location = raw.isBlank() ? null : ResourceLocation.tryParse(raw);
             Economy economy = context.economy();
-            CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+            CompanyParams params = KontorParams.get().company();
 
             if (location == null || economy == null || !BuiltInRegistries.ITEM.containsKey(location)) return;
             ItemId id = new ItemId(raw);
@@ -818,7 +816,7 @@ public final class BuyerUi {
             return root;
         }
         root.putInt("CompanyLevel", context.company().legalLevel());
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         for (PurchaseOffer offer : PurchaseOffers.list(context.economy(), params, false)) {
             CompoundTag entry = new CompoundTag();
             entry.putString("Item", offer.item().value());
@@ -881,7 +879,7 @@ public final class BuyerUi {
         if (economy == null || company == null) {
             return list;
         }
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         for (ItemId id : economy.marketIds()) {
             if (company.legalLevel() >= PurchaseOffers.requiredLegalLevel(economy, id, params)) {
                 list.add(StringTag.valueOf(id.value()));
@@ -915,7 +913,7 @@ public final class BuyerUi {
             return list;
         }
 
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         Map<ItemId, Integer> stock = LogisticsNetworkAccess.stockOf(
                 company.logistics().networkId(), be.getRefillTargets().keySet());
         for (Map.Entry<ItemId, Integer> target : be.getRefillTargets().entrySet()) {

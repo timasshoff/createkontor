@@ -15,13 +15,11 @@ import com.lowdragmc.lowdraglib2.gui.ui.elements.ScrollerView;
 import com.lowdragmc.lowdraglib2.gui.util.UISoundUtils;
 import com.timder.kontor.compat.numismatics.NumismaticsExchange;
 import com.timder.kontor.compat.numismatics.NumismaticsExchangeTab;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.financial.*;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.macro.MacroHistoryEntry;
-import com.timder.kontor.data.KontorData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.FinancesManagerActions;
 import com.timder.kontor.game.block.employee.EmployeeDeskContext;
 import com.timder.kontor.game.network.ToastPayload;
@@ -383,7 +381,7 @@ public class FinancesManagerUi {
     }
 
     private static Tag creditInfoToTag(EmployeeDeskContext context) {
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         Company company = context.company();
 
         CompoundTag tag = new CompoundTag();
@@ -432,7 +430,7 @@ public class FinancesManagerUi {
     private static Tag offersToTag(EmployeeDeskContext context, double requestedDollars) {
         ListTag list = new ListTag();
         Company company = context.company();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
 
         Money amount = requestedDollars > 0
                 ? Money.fromDollar(requestedDollars)

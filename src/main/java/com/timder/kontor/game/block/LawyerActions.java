@@ -1,13 +1,11 @@
 package com.timder.kontor.game.block;
 
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.legalform.ApplyResult;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.legalform.UpgradeRules;
 import com.timder.kontor.core.company.license.*;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.block.employee.EmployeeActions;
 import com.timder.kontor.game.block.employee.EmployeeDeskBlockEntity;
 import com.timder.kontor.game.network.S2CActionResult;
@@ -25,7 +23,7 @@ public final class LawyerActions extends EmployeeActions {
 
     public Optional<S2CActionResult> applyForUpgrade() {
         if (!isServer) return S2CActionResult.illegalEnvironment();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
 
         ApplyResult result;
         try {
@@ -49,7 +47,7 @@ public final class LawyerActions extends EmployeeActions {
 
     public Optional<S2CActionResult> buyLicense(LicenseKey key) {
         if (!isServer) return S2CActionResult.illegalEnvironment();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         AcquireResult result = LicenseOffers.acquire(company, economy, key, economy.currentDay(), params);
         if (!result.success()) {
             return S2CActionResult.error(Component.translatable("enum.createkontor.acquire_result."

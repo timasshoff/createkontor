@@ -3,7 +3,6 @@ package com.timder.kontor.game;
 import com.timder.kontor.config.EconomyConfig;
 import com.timder.kontor.core.company.CompanyId;
 import com.timder.kontor.core.economy.Economy;
-import com.timder.kontor.core.economy.EconomyParams;
 import com.timder.kontor.core.macro.MacroHistoryEntry;
 import com.timder.kontor.core.macro.MacroState;
 import com.timder.kontor.core.market.*;
@@ -12,7 +11,6 @@ import com.timder.kontor.core.port.SeededRng;
 import com.timder.kontor.core.raw.RawMaterialHistoryEntry;
 import com.timder.kontor.core.raw.RawMaterialState;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.core.value.ProcessCosts;
 import com.timder.kontor.data.KontorData;
 import java.util.*;
 import net.minecraft.core.HolderLookup;
@@ -76,14 +74,7 @@ public class EconomySavedData extends SavedData {
                 KontorData.getRawMaterials(),
                 KontorData.getMarketDefinitions(),
                 Map.of(),
-                new EconomyParams(
-                        EconomyConfig.toMacroParams(),
-                        EconomyConfig.toProgressParams(),
-                        EconomyConfig.toPriceProcessParams(),
-                        EconomyConfig.toMarketDynamicsParams(),
-                        new ProcessCosts(KontorData.getProcessCosts(), EconomyConfig.DEFAULT_PROCESS_COST.get()),
-                        EconomyConfig.DEMAND_SCALE.get()),
-                EconomyConfig.toReputationParams(),
+                KontorParams.get(),
                 FullRecipeGraph.createRecipeGraph(server),
                 rng,
                 saveState);
@@ -106,14 +97,7 @@ public class EconomySavedData extends SavedData {
                 KontorData.getRawMaterials(),
                 KontorData.getMarketDefinitions(),
                 Map.of(),
-                new EconomyParams(
-                        EconomyConfig.toMacroParams(),
-                        EconomyConfig.toProgressParams(),
-                        EconomyConfig.toPriceProcessParams(),
-                        EconomyConfig.toMarketDynamicsParams(),
-                        new ProcessCosts(KontorData.getProcessCosts(), EconomyConfig.DEFAULT_PROCESS_COST.get()),
-                        EconomyConfig.DEMAND_SCALE.get()),
-                EconomyConfig.toReputationParams(),
+                KontorParams.get(),
                 FullRecipeGraph.createRecipeGraph(server),
                 rng);
     }

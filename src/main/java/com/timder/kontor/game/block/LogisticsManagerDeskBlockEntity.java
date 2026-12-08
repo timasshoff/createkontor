@@ -2,22 +2,16 @@ package com.timder.kontor.game.block;
 
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.timder.kontor.CreateKontor;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyId;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.financial.Money;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.logistics.LogisticsConnectionRules;
 import com.timder.kontor.core.company.logistics.LogisticsDispatchRules;
 import com.timder.kontor.core.company.order.Order;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.data.KontorData;
-import com.timder.kontor.game.CompanySavedData;
-import com.timder.kontor.game.EconomySavedData;
-import com.timder.kontor.game.LogisticsNetworkAccess;
-import com.timder.kontor.game.PlayerNotifications;
+import com.timder.kontor.game.*;
 import com.timder.kontor.game.block.employee.EmployeeDeskBlockEntity;
 import com.timder.kontor.util.ComponentFormatting;
 import java.util.*;
@@ -368,7 +362,7 @@ public class LogisticsManagerDeskBlockEntity extends EmployeeDeskBlockEntity {
             return;
         }
 
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         boolean wasConnected = company.logistics().isConnected();
         UUID owner = LogisticsNetworkAccess.ownerOf(wanted);
         LogisticsConnectionRules.Check check =
@@ -422,7 +416,7 @@ public class LogisticsManagerDeskBlockEntity extends EmployeeDeskBlockEntity {
             return;
         }
         Economy economy = EconomySavedData.get(server).getEconomy();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         Money booked =
                 LogisticsConnectionRules.disconnect(company, economy.currentDay(), economy.ticksElapsed(), params);
         data.setDirty();

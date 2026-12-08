@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.timder.kontor.core.market.*;
 import com.timder.kontor.game.CompanySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.ui.chart.classic.ChartSpec;
 import com.timder.kontor.game.ui.chart.MarketCharts;
 import com.timder.kontor.core.company.Company;
@@ -141,7 +142,7 @@ public class MarketCommands {
         if (company == null) {
             return 0;
         }
-        CompanyParams params = CommandSupport.companyParams(source);
+        CompanyParams params = KontorParams.get().company();
         if (params == null) {
             return 0;
         }

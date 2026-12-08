@@ -2,11 +2,14 @@ package com.timder.kontor.config;
 
 import com.timder.kontor.core.company.request.ReputationParams;
 import com.timder.kontor.core.company.request.RequestParams;
+import com.timder.kontor.core.economy.EconomyParams;
 import com.timder.kontor.core.macro.MacroParams;
 import com.timder.kontor.core.macro.PolicyRateParams;
 import com.timder.kontor.core.macro.ProgressParams;
 import com.timder.kontor.core.market.MarketDynamicsParams;
 import com.timder.kontor.core.raw.PriceProcessParams;
+import com.timder.kontor.core.value.ProcessCosts;
+import com.timder.kontor.data.KontorData;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -231,6 +234,16 @@ public class EconomyConfig {
         builder.pop();
 
         SPEC = builder.build();
+    }
+
+    public static EconomyParams toEconomyParams() {
+        return new EconomyParams(
+                toMacroParams(),
+                toProgressParams(),
+                toPriceProcessParams(),
+                toMarketDynamicsParams(),
+                new ProcessCosts(KontorData.getProcessCosts(), DEFAULT_PROCESS_COST.get()),
+                DEMAND_SCALE.get());
     }
 
     public static MacroParams toMacroParams() {

@@ -4,20 +4,18 @@ import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.packagePort.PackagePortBlockEntity;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.timder.kontor.CreateKontor;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyId;
 import com.timder.kontor.core.company.CompanyParams;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.purchase.PurchaseOffers;
 import com.timder.kontor.core.company.purchase.PurchaseQuote;
 import com.timder.kontor.core.company.purchase.PurchaseRules;
 import com.timder.kontor.core.company.purchase.PurchaseStatus;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
+import com.timder.kontor.game.KontorParams;
 import com.timder.kontor.game.LogisticsNetworkAccess;
 import com.timder.kontor.game.block.employee.EmployeeDeskBlockEntity;
 import com.timder.kontor.game.network.S2CActionResult;
@@ -202,7 +200,7 @@ public class BuyerDeskBlockEntity extends EmployeeDeskBlockEntity {
         if (connectedPorts().isEmpty())
             return S2CActionResult.error(Component.translatable("ui.createkontor.buyer_desk.no_postbox"));
 
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         EconomySavedData economyData = EconomySavedData.get(serverLevel.getServer());
         CompanySavedData companyData = CompanySavedData.get(serverLevel.getServer());
 
@@ -337,7 +335,7 @@ public class BuyerDeskBlockEntity extends EmployeeDeskBlockEntity {
 
         EconomySavedData economyData = EconomySavedData.get(serverLevel.getServer());
         Economy economy = economyData.getEconomy();
-        CompanyParams params = CompanyConfig.toCompanyParams(new LegalForms(KontorData.getLegalFormDefinitions()));
+        CompanyParams params = KontorParams.get().company();
         Map<ItemId, Integer> stock = LogisticsNetworkAccess.stockOf(network, refillTargets.keySet());
 
         List<PurchaseQuote.Line> lines = new ArrayList<>();
