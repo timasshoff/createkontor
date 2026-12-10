@@ -10,7 +10,6 @@ import com.lowdragmc.lowdraglib2.gui.ui.elements.Button;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.Label;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.ScrollerView;
 import com.lowdragmc.lowdraglib2.gui.util.UISoundUtils;
-import com.timder.kontor.config.CompanyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.financial.Money;
@@ -62,8 +61,8 @@ public final class LawyerUi {
         ScrollerView content = UiContainer.tabScroller();
 
         Label legalFormLabel = UiLabels.h2(Component.empty(), Horizontal.CENTER);
-        legalFormLabel.addSyncValue(DataBindingBuilder.componentS2C(() ->
-                        Component.translatable("legal_forms.createkontor."
+        legalFormLabel.addSyncValue(DataBindingBuilder.componentS2C(
+                        () -> Component.translatable("legal_forms.createkontor."
                                 + context.company()
                                         .legalForm(KontorParams.get().company())
                                         .toString()))

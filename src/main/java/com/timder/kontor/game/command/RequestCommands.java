@@ -20,6 +20,7 @@ import com.timder.kontor.core.value.ItemId;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
 import com.timder.kontor.game.KontorParams;
+import java.util.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
@@ -27,36 +28,42 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 
-import java.util.*;
-
 public class RequestCommands {
 
     /** Requests are added to the company's own list price. Sales representatives do not exist yet, so the factor is 1. */
     private static final double SALES_REP_FACTOR = 1.0;
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(
-                Commands.literal("kontor")
-                        .requires(source -> source.hasPermission(2))
-                        .then(Commands.literal("request")
-                                .then(Commands.literal("spawn")
-                                        .then(Commands.argument("company", StringArgumentType.string())
-                                                .then(Commands.argument("product", ResourceLocationArgument.id())
-                                                        .executes(context -> spawn(context, null, null))
-                                                        .then(Commands.argument("quantityFactor", IntegerArgumentType.integer(1))
-                                                                .executes(context -> spawn(context,
-                                                                        IntegerArgumentType.getInteger(context, "quantityFactor"), null))
-                                                                .then(Commands.argument("urgency", DoubleArgumentType.doubleArg(0.0, 1.0))
-                                                                        .executes(context -> spawn(context,
-                                                                                IntegerArgumentType.getInteger(context, "quantityFactor"),
-                                                                                DoubleArgumentType.getDouble(context, "urgency"))))))))
-                                .then(Commands.literal("accept")
-                                        .then(Commands.argument("company", StringArgumentType.string())
-                                                .then(Commands.argument("number", LongArgumentType.longArg(0))
-                                                        .executes(RequestCommands::accept))))
-                                .then(Commands.literal("list")
-                                        .then(Commands.argument("company", StringArgumentType.string())
-                                                .executes(RequestCommands::list)))));
+        dispatcher.register(Commands.literal("kontor")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("request")
+                        .then(Commands.literal("spawn")
+                                .then(Commands.argument("company", StringArgumentType.string())
+                                        .then(Commands.argument("product", ResourceLocationArgument.id())
+                                                .executes(context -> spawn(context, null, null))
+                                                .then(Commands.argument(
+                                                                "quantityFactor", IntegerArgumentType.integer(1))
+                                                        .executes(context -> spawn(
+                                                                context,
+                                                                IntegerArgumentType.getInteger(
+                                                                        context, "quantityFactor"),
+                                                                null))
+                                                        .then(Commands.argument(
+                                                                        "urgency",
+                                                                        DoubleArgumentType.doubleArg(0.0, 1.0))
+                                                                .executes(context -> spawn(
+                                                                        context,
+                                                                        IntegerArgumentType.getInteger(
+                                                                                context, "quantityFactor"),
+                                                                        DoubleArgumentType.getDouble(
+                                                                                context, "urgency"))))))))
+                        .then(Commands.literal("accept")
+                                .then(Commands.argument("company", StringArgumentType.string())
+                                        .then(Commands.argument("number", LongArgumentType.longArg(0))
+                                                .executes(RequestCommands::accept))))
+                        .then(Commands.literal("list")
+                                .then(Commands.argument("company", StringArgumentType.string())
+                                        .executes(RequestCommands::list)))));
     }
 
     private static int spawn(CommandContext<CommandSourceStack> context, Integer quantityFactor, Double urgency) {
@@ -88,7 +95,8 @@ public class RequestCommands {
         }
 
         CompanyParams companyParams = KontorParams.get().company();
-        LegalFormDef legalForm = companyParams == null ? null : CommandSupport.legalForm(source, company, companyParams);
+        LegalFormDef legalForm =
+                companyParams == null ? null : CommandSupport.legalForm(source, company, companyParams);
         if (legalForm == null) {
             return 0;
         }
@@ -99,45 +107,63 @@ public class RequestCommands {
 
         int packageSize = economy.packageSize(product);
         if (packageSize > legalForm.maxOrderQuantity()) {
-            source.sendFailure(Component.literal(legalForm.id() + " allows orders of at most " + legalForm.maxOrderQuantity()
-                    + ", but a package of " + location + " has " + packageSize + "."));
+            source.sendFailure(Component.literal(legalForm.id() + " allows orders of at most "
+                    + legalForm.maxOrderQuantity() + ", but a package of " + location + " has " + packageSize + "."));
             return 0;
         }
 
-        Rng rng = SeededRng.forName(server.overworld().getSeed(), "request_spawn:" + server.overworld().getGameTime());
+        Rng rng = SeededRng.forName(
+                server.overworld().getSeed(),
+                "request_spawn:" + server.overworld().getGameTime());
         int factor;
         if (quantityFactor == null) {
             factor = RequestRules.drawQuantityFactor(requestParams, rng);
         } else {
             if (requestParams.quantitySteps().stream().noneMatch(step -> step.k() == quantityFactor)) {
                 source.sendFailure(Component.literal("A request can only have the quantity factor "
-                        + requestParams.quantitySteps().stream().map(step -> String.valueOf(step.k())).toList() + "."));
+                        + requestParams.quantitySteps().stream()
+                                .map(step -> String.valueOf(step.k()))
+                                .toList() + "."));
                 return 0;
             }
             factor = quantityFactor;
         }
         double delta = urgency == null ? RequestRules.drawUrgency(requestParams, rng) : urgency;
 
-        RequestArrivals.Arrival arrival = RequestArrivals.arrive(company, economy, product, legalForm, requestParams, factor, delta);
+        RequestArrivals.Arrival arrival =
+                RequestArrivals.arrive(company, economy, product, legalForm, requestParams, factor, delta);
         CompanySavedData.get(server).setDirty();
 
         if (arrival.lost()) {
             RequestBoard board = company.requestBoard();
-            source.sendSuccess(() -> Component.literal("The board of " + company.name() + " is full (per product "
-                    + legalForm.maxOpenRequestsPerProduct() + ", total " + legalForm.maxOpenRequestsTotal()
-                    + "). The request for " + location + " is lost, " + board.lostRequestsToday(product)
-                    + " lost today."), false);
+            source.sendSuccess(
+                    () -> Component.literal("The board of " + company.name() + " is full (per product "
+                            + legalForm.maxOpenRequestsPerProduct() + ", total " + legalForm.maxOpenRequestsTotal()
+                            + "). The request for " + location + " is lost, " + board.lostRequestsToday(product)
+                            + " lost today."),
+                    false);
             return 0;
         }
 
         Request request = arrival.request();
-        source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                "Request #%d for %s: %d x %.2f (quantity factor %d, urgency %.2f)\n" +
-                        "Deadline %s at manufacturing depth %d, offer open for %s.\n" +
-                        "Accept it with /kontor request accept \"%s\" %d",
-                request.getNumber(), location, request.getQuantity(), request.getUnitPrice(), factor, delta,
-                CommandSupport.formatTicks(request.getDeadlineTicks()), economy.manufacturingDepth(product),
-                CommandSupport.formatTicks(request.remainingOfferTicks()), company.name(), request.getNumber())), false);
+        source.sendSuccess(
+                () -> Component.literal(String.format(
+                        Locale.ROOT,
+                        "Request #%d for %s: %d x %.2f (quantity factor %d, urgency %.2f)\n"
+                                + "Deadline %s at manufacturing depth %d, offer open for %s.\n"
+                                + "Accept it with /kontor request accept \"%s\" %d",
+                        request.getNumber(),
+                        location,
+                        request.getQuantity(),
+                        request.getUnitPrice(),
+                        factor,
+                        delta,
+                        CommandSupport.formatTicks(request.getDeadlineTicks()),
+                        economy.manufacturingDepth(product),
+                        CommandSupport.formatTicks(request.remainingOfferTicks()),
+                        company.name(),
+                        request.getNumber())),
+                false);
         return 1;
     }
 
@@ -168,10 +194,18 @@ public class RequestCommands {
         }
         CompanySavedData.get(source.getServer()).setDirty();
 
-        source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                "Accepted request #%d as order #%d: %d x %s at %.2f. Deadline %s, then a grace period of %s.",
-                number, order.getNumber(), order.getQuantity(), order.getProduct(), order.getUnitPrice(),
-                CommandSupport.formatTicks(order.getDeadlineTicks()), CommandSupport.formatTicks(order.getGracePeriodTicks()))), false);
+        source.sendSuccess(
+                () -> Component.literal(String.format(
+                        Locale.ROOT,
+                        "Accepted request #%d as order #%d: %d x %s at %.2f. Deadline %s, then a grace period of %s.",
+                        number,
+                        order.getNumber(),
+                        order.getQuantity(),
+                        order.getProduct(),
+                        order.getUnitPrice(),
+                        CommandSupport.formatTicks(order.getDeadlineTicks()),
+                        CommandSupport.formatTicks(order.getGracePeriodTicks()))),
+                false);
         return 1;
     }
 
@@ -184,21 +218,31 @@ public class RequestCommands {
         }
 
         List<Request> requests = company.requestBoard().allOpenRequests();
-        StringBuilder text = new StringBuilder("=== ").append(company.name()).append(": open requests (")
-                .append(requests.size()).append(") ===");
+        StringBuilder text = new StringBuilder("=== ")
+                .append(company.name())
+                .append(": open requests (")
+                .append(requests.size())
+                .append(") ===");
         if (requests.isEmpty()) {
             text.append("\n  none");
         }
         for (Request request : requests) {
-            text.append(String.format(Locale.ROOT, "\n  #%d %s: %d x %.2f, deadline %s, offer left %s",
-                    request.getNumber(), request.getProduct(), request.getQuantity(), request.getUnitPrice(),
-                    CommandSupport.formatTicks(request.getDeadlineTicks()), CommandSupport.formatTicks(request.remainingOfferTicks())));
+            text.append(String.format(
+                    Locale.ROOT,
+                    "\n  #%d %s: %d x %.2f, deadline %s, offer left %s",
+                    request.getNumber(),
+                    request.getProduct(),
+                    request.getQuantity(),
+                    request.getUnitPrice(),
+                    CommandSupport.formatTicks(request.getDeadlineTicks()),
+                    CommandSupport.formatTicks(request.remainingOfferTicks())));
         }
 
         Map<ItemId, Integer> lost = company.requestBoard().lostRequestsToday();
         if (!lost.isEmpty()) {
             text.append("\nLost today because the board was full:");
-            lost.forEach((product, count) -> text.append("\n  ").append(product).append(": ").append(count));
+            lost.forEach((product, count) ->
+                    text.append("\n  ").append(product).append(": ").append(count));
         }
 
         MinecraftServer server = source.getServer();
@@ -208,8 +252,14 @@ public class RequestCommands {
         for (ItemId market : economy.marketIds()) {
             if (economy.isParticipant(market, company.id())) {
                 OptionalLong ticks = arrivals.ticksUntilNextRequest(company.id(), market);
-                countdowns.append("\n  ").append(market).append(": ")
-                        .append(ticks.isPresent() ? "next request in " + CommandSupport.formatTicks(ticks.getAsLong()) : "no request expected");
+                countdowns
+                        .append("\n  ")
+                        .append(market)
+                        .append(": ")
+                        .append(
+                                ticks.isPresent()
+                                        ? "next request in " + CommandSupport.formatTicks(ticks.getAsLong())
+                                        : "no request expected");
             }
         }
         if (!countdowns.isEmpty()) {

@@ -9,7 +9,6 @@ import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.legalform.*;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.game.*;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;

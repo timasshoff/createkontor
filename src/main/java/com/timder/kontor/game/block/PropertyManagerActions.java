@@ -1,6 +1,5 @@
 package com.timder.kontor.game.block;
 
-import com.timder.kontor.config.PropertyConfig;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.property.BiomeId;
 import com.timder.kontor.core.company.property.ChunkKey;

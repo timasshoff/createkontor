@@ -2,7 +2,6 @@ package com.timder.kontor.game.block;
 
 import com.lowdragmc.lowdraglib2.gui.factory.BlockUIMenuType;
 import com.lowdragmc.lowdraglib2.gui.ui.ModularUI;
-import com.timder.kontor.config.EconomyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyId;
 import com.timder.kontor.core.company.CompanyParams;
@@ -137,7 +136,8 @@ public class KontorDeskBlockEntity extends AbstractCompanyBlockEntity {
 
         Order order;
         try {
-            order = company.acceptRequest(number, KontorParams.get().company(), KontorParams.get().request());
+            order = company.acceptRequest(
+                    number, KontorParams.get().company(), KontorParams.get().request());
         } catch (IllegalStateException e) {
             return S2CActionResult.error(Component.translatable(
                     "message.createkontor.kontor_desk.request_accepting_failed",

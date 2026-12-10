@@ -24,7 +24,6 @@ import com.timder.kontor.core.company.financial.Booking;
 import com.timder.kontor.core.company.financial.BookingKind;
 import com.timder.kontor.core.company.financial.Loan;
 import com.timder.kontor.core.company.financial.Money;
-import com.timder.kontor.core.company.legalform.LegalForms;
 import com.timder.kontor.core.company.license.LicenseDef;
 import com.timder.kontor.core.company.license.LicenseKeyCodec;
 import com.timder.kontor.core.company.order.Order;
@@ -34,7 +33,6 @@ import com.timder.kontor.core.company.request.Request;
 import com.timder.kontor.core.economy.Economy;
 import com.timder.kontor.core.market.MarketParticipationRules;
 import com.timder.kontor.core.value.ItemId;
-import com.timder.kontor.data.KontorData;
 import com.timder.kontor.game.CompanySavedData;
 import com.timder.kontor.game.EconomySavedData;
 import com.timder.kontor.game.KontorParams;
@@ -168,8 +166,7 @@ public class KontorDeskBoundUi {
 
         Label legalForm = UiLabels.primary(Component.empty(), Horizontal.CENTER);
         legalForm.addSyncValue(DataBindingBuilder.componentS2C(() -> Component.translatable("legal_forms.createkontor."
-                        + company.legalForm(KontorParams.get().company())
-                                .toString()))
+                        + company.legalForm(KontorParams.get().company()).toString()))
                 .onRemoteSyncReceived(legalForm::setText)
                 .build()
                 .getSyncValue());
@@ -254,8 +251,7 @@ public class KontorDeskBoundUi {
         Label netWorth = UiLabels.primary(Component.empty(), Horizontal.CENTER);
         netWorth.addSyncValue(DataBindingBuilder.componentS2C(() -> Component.translatable(
                         "ui.createkontor.kontor_desk.net_worth",
-                        company.netWorth(KontorParams.get().company())
-                                .toString()))
+                        company.netWorth(KontorParams.get().company()).toString()))
                 .onRemoteSyncReceived(netWorth::setText)
                 .build()
                 .getSyncValue());

@@ -9,7 +9,6 @@ import com.lowdragmc.lowdraglib2.gui.ui.elements.Button;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.Label;
 import com.lowdragmc.lowdraglib2.gui.ui.event.UIEvents;
 import com.lowdragmc.lowdraglib2.gui.util.UISoundUtils;
-import com.timder.kontor.config.EconomyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.financial.Money;
 import com.timder.kontor.core.company.order.Order;
@@ -543,7 +542,8 @@ public class NotebookUi {
 
         Order order;
         try {
-            order = company.acceptRequest(number, KontorParams.get().company(), KontorParams.get().request());
+            order = company.acceptRequest(
+                    number, KontorParams.get().company(), KontorParams.get().request());
         } catch (IllegalStateException e) {
             return S2CActionResult.error(Component.translatable(
                     "message.createkontor.kontor_desk.request_accepting_failed",

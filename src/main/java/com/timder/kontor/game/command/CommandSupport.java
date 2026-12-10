@@ -2,16 +2,12 @@ package com.timder.kontor.game.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.timder.kontor.config.EconomyConfig;
 import com.timder.kontor.core.company.Company;
 import com.timder.kontor.core.company.CompanyParams;
 import com.timder.kontor.core.company.legalform.LegalFormDef;
-import com.timder.kontor.core.company.request.RequestParams;
 import com.timder.kontor.game.CompanySavedData;
 import java.util.Locale;
 import java.util.Optional;
-
-import com.timder.kontor.game.KontorParams;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 

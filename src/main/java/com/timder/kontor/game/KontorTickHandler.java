@@ -1,7 +1,6 @@
 package com.timder.kontor.game;
 
 import com.timder.kontor.config.CompanyConfig;
-import com.timder.kontor.config.EconomyConfig;
 import com.timder.kontor.core.company.*;
 import com.timder.kontor.core.company.employee.EmployeeEvent;
 import com.timder.kontor.core.company.legalform.UpgradeEvent;

@@ -22,18 +22,17 @@ The following code is AI generated.
 public class EmployeeCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(
-                Commands.literal("kontor")
-                        .requires(source -> source.hasPermission(2))
-                        .then(Commands.literal("company")
-                                .then(Commands.literal("employee")
-                                        .then(Commands.literal("list")
-                                                .then(Commands.argument("company", StringArgumentType.string())
-                                                        .executes(EmployeeCommands::list)))
-                                        .then(Commands.literal("dismiss")
-                                                .then(Commands.argument("company", StringArgumentType.string())
-                                                        .then(Commands.argument("number", LongArgumentType.longArg(1))
-                                                                .executes(EmployeeCommands::dismiss)))))));
+        dispatcher.register(Commands.literal("kontor")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("company")
+                        .then(Commands.literal("employee")
+                                .then(Commands.literal("list")
+                                        .then(Commands.argument("company", StringArgumentType.string())
+                                                .executes(EmployeeCommands::list)))
+                                .then(Commands.literal("dismiss")
+                                        .then(Commands.argument("company", StringArgumentType.string())
+                                                .then(Commands.argument("number", LongArgumentType.longArg(1))
+                                                        .executes(EmployeeCommands::dismiss)))))));
     }
 
     private static int list(CommandContext<CommandSourceStack> context) {
@@ -48,22 +47,35 @@ public class EmployeeCommands {
         }
 
         StringBuilder text = new StringBuilder("=== Employees: " + company.name() + " ===\n");
-        text.append("Slots: ").append(company.employeeCount()).append(" of ").append(company.legalForm(params).maxEmployees())
-                .append(", lawyer: ").append(EmployeeContracts.hasLawyer(company) ? "yes" : "no").append('\n');
+        text.append("Slots: ")
+                .append(company.employeeCount())
+                .append(" of ")
+                .append(company.legalForm(params).maxEmployees())
+                .append(", lawyer: ")
+                .append(EmployeeContracts.hasLawyer(company) ? "yes" : "no")
+                .append('\n');
         if (company.employees().isEmpty()) {
             text.append("No employees.");
         }
         for (Employee employee : company.employees()) {
-            text.append('#').append(employee.number()).append(' ').append(employee.role().value())
-                    .append(", base salary ").append(employee.baseSalary())
-                    .append(", today ").append(EmployeeRules.dailySalary(employee.baseSalary(), company.legalForm(params)))
-                    .append(", hired on day ").append(employee.hiredDay())
-                    .append(", last report on day ").append(employee.lastReportDay())
+            text.append('#')
+                    .append(employee.number())
+                    .append(' ')
+                    .append(employee.role().value())
+                    .append(", base salary ")
+                    .append(employee.baseSalary())
+                    .append(", today ")
+                    .append(EmployeeRules.dailySalary(employee.baseSalary(), company.legalForm(params)))
+                    .append(", hired on day ")
+                    .append(employee.hiredDay())
+                    .append(", last report on day ")
+                    .append(employee.lastReportDay())
                     .append(employee.present() ? " (present)" : " (absent)")
                     .append('\n');
         }
         if (!company.departures().isEmpty()) {
-            text.append("Left today or earlier, not yet settled: ").append(company.departures().size());
+            text.append("Left today or earlier, not yet settled: ")
+                    .append(company.departures().size());
         }
         String result = text.toString().strip();
         source.sendSuccess(() -> Component.literal(result), false);
@@ -93,8 +105,11 @@ public class EmployeeCommands {
         EmployeeContracts.ended(source.getServer(), company, employee, day, params);
         CompanySavedData.get(source.getServer()).setDirty();
 
-        source.sendSuccess(() -> Component.literal("Dismissed #" + number + " (" + employee.role().value() + ") of " + company.name()
-                + ". If a villager still sits at the desk, it is hired again within a second."), false);
+        source.sendSuccess(
+                () -> Component.literal(
+                        "Dismissed #" + number + " (" + employee.role().value() + ") of " + company.name()
+                                + ". If a villager still sits at the desk, it is hired again within a second."),
+                false);
         return 1;
     }
 }

@@ -183,6 +183,7 @@ dependencies {
     implementation("com.lowdragmc.ldlib2:ldlib2-neoforge-${minecraft_version}:${ldlib2_version}:all")
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.7.1'
+    testImplementation 'com.tngtech.archunit:archunit:1.4.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     compileOnly("dev.ithundxr.createnumismatics:CreateNumismatics-neoforge-${minecraft_version}:${numismatics_version}") { transitive = false }
