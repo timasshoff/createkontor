@@ -9,14 +9,9 @@ import com.timder.kontor.core.economy.EconomyParams;
 
 public interface ParamsProvider {
     CompanyParams company();
-
     EconomyParams economy();
-
     ReputationParams reputation();
-
     RequestParams request();
-
     PropertyParams property();
-
     MeasurementGrid measurementGrid();
 }

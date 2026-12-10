@@ -168,8 +168,7 @@ public class KontorDeskBoundUi {
 
         Label legalForm = UiLabels.primary(Component.empty(), Horizontal.CENTER);
         legalForm.addSyncValue(DataBindingBuilder.componentS2C(() -> Component.translatable("legal_forms.createkontor."
-                        + company.legalForm(CompanyConfig.toCompanyParams(
-                                        new LegalForms(KontorData.getLegalFormDefinitions())))
+                        + company.legalForm(KontorParams.get().company())
                                 .toString()))
                 .onRemoteSyncReceived(legalForm::setText)
                 .build()
@@ -255,8 +254,7 @@ public class KontorDeskBoundUi {
         Label netWorth = UiLabels.primary(Component.empty(), Horizontal.CENTER);
         netWorth.addSyncValue(DataBindingBuilder.componentS2C(() -> Component.translatable(
                         "ui.createkontor.kontor_desk.net_worth",
-                        company.netWorth(CompanyConfig.toCompanyParams(
-                                        new LegalForms(KontorData.getLegalFormDefinitions())))
+                        company.netWorth(KontorParams.get().company())
                                 .toString()))
                 .onRemoteSyncReceived(netWorth::setText)
                 .build()

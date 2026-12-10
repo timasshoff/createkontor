@@ -65,8 +65,7 @@ public final class LawyerUi {
         legalFormLabel.addSyncValue(DataBindingBuilder.componentS2C(() ->
                         Component.translatable("legal_forms.createkontor."
                                 + context.company()
-                                        .legalForm(CompanyConfig.toCompanyParams(
-                                                new LegalForms(KontorData.getLegalFormDefinitions())))
+                                        .legalForm(KontorParams.get().company())
                                         .toString()))
                 .onRemoteSyncReceived(legalFormLabel::setText)
                 .build()
